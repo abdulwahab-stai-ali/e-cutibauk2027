@@ -516,7 +516,7 @@
 
                     <!-- KOLOM KIRI (DESKTOP) / KARTU BAWAH (MOBILE): INFO KEPEGAWAIAN & RINGKASAN LIBUR 2027 -->
                     <div class="order-2 lg:order-1 w-full max-w-[480px] lg:max-w-[270px] mx-auto lg:mx-0 lg:justify-self-start flex flex-col gap-3.5">
-                        <!-- KOTAK 1: INFO KEPEGAWAIAN -->
+                        <!-- KOTAK 1: INFO KEPEGAWAIAN (DENGAN SINKRONISASI REAL-TIME KE HP) -->
                         <aside class="relative rounded-2xl bg-[#0A192F]/88 backdrop-blur-md border border-[#D4AF37]/50 shadow-xl p-4 text-white flex flex-col justify-between overflow-hidden">
                             <div class="relative z-10 flex items-center justify-between gap-1.5 pb-2.5 border-b border-[#D4AF37]/30">
                                 <div class="flex items-center gap-1.5 min-w-0">
@@ -525,9 +525,14 @@
                                     </span>
                                     <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#E5C158] truncate">Info Kepegawaian</p>
                                 </div>
-                                <span id="landing-info-kepegawaian-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#050D1A]/85 text-[#E5C158] border border-[#D4AF37]/40 shrink-0">
-                                    Update BAUK
-                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span id="landing-info-kepegawaian-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#050D1A]/85 text-[#E5C158] border border-[#D4AF37]/40">
+                                        Update BAUK
+                                    </span>
+                                    <button type="button" onclick="manualSyncNow()" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#6EE7B7] border border-[#6EE7B7]/35 transition-all" title="Muat ulang Info Kepegawaian terbaru dari server">
+                                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="relative z-10 pt-2.5">
@@ -928,7 +933,12 @@
                                     <p class="text-xs text-stone-500">Pengumuman &amp; ketentuan administrasi cuti</p>
                                 </div>
                             </div>
-                            <span id="app-info-kepegawaian-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#FBF5E3] text-[#9A6B32] border border-[#D4AF37]">Update BAUK</span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="app-info-kepegawaian-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#FBF5E3] text-[#9A6B32] border border-[#D4AF37]">Update BAUK</span>
+                                <button type="button" onclick="manualSyncNow()" class="p-1.5 rounded-xl bg-[#F0F5FA] hover:bg-[#E1EBF7] text-[#173366] border border-[#C7D9F2]" title="Sinkronkan info terbaru">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         </div>
                         <p id="app-info-kepegawaian-content" class="text-xs sm:text-sm text-stone-700 leading-relaxed whitespace-pre-line"></p>
                     </div>
@@ -1426,17 +1436,23 @@
                             </h2>
                             <p class="text-xs text-stone-500 mt-0.5">Setujui, tolak, atau lakukan <strong>Revisi ACC</strong> untuk mengembalikan jatah cuti yang terlanjur di-ACC</p>
                         </div>
-                        <div id="approval-dept-filter-wrapper" class="w-full md:w-64">
-                            <select id="approval-dept-filter" onchange="renderApprovalList()" class="w-full px-3 py-2 text-base sm:text-xs font-bold border border-[#C4D0E0] rounded-xl bg-[#F4F7FB] text-[#0A192F] focus:ring-2 focus:ring-[#173366] outline-none">
-                                <option value="ALL">Semua Bagian (7 Bagian)</option>
-                                <option value="DOSEN">Dosen</option>
-                                <option value="ASISTEN DOSEN">Asisten Dosen</option>
-                                <option value="STAF">Staf</option>
-                                <option value="SECURITY">Security</option>
-                                <option value="OB & CS">OB &amp; CS</option>
-                                <option value="KANTIN & KOPI ALI">Kantin &amp; Kopi Ali</option>
-                                <option value="PEMASAK">Pemasak</option>
-                            </select>
+                        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                            <button type="button" onclick="manualSyncNow()" class="px-3 py-2 rounded-xl text-xs font-bold text-[#173366] bg-[#F0F5FA] hover:bg-[#E1EBF7] border border-[#C7D9F2] flex items-center gap-1.5 shrink-0" title="Muat ulang daftar pengajuan terbaru">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Muat Ulang</span>
+                            </button>
+                            <div id="approval-dept-filter-wrapper" class="flex-1 md:w-64">
+                                <select id="approval-dept-filter" onchange="renderApprovalList()" class="w-full px-3 py-2 text-base sm:text-xs font-bold border border-[#C4D0E0] rounded-xl bg-[#F4F7FB] text-[#0A192F] focus:ring-2 focus:ring-[#173366] outline-none">
+                                    <option value="ALL">Semua Bagian (7 Bagian)</option>
+                                    <option value="DOSEN">Dosen</option>
+                                    <option value="ASISTEN DOSEN">Asisten Dosen</option>
+                                    <option value="STAF">Staf</option>
+                                    <option value="SECURITY">Security</option>
+                                    <option value="OB & CS">OB &amp; CS</option>
+                                    <option value="KANTIN & KOPI ALI">Kantin &amp; Kopi Ali</option>
+                                    <option value="PEMASAK">Pemasak</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -1604,7 +1620,7 @@
                                                 <i data-lucide="cloud-cog" class="w-4 h-4 text-emerald-700"></i>
                                                 Sinkronisasi Real-Time Google Sheets (Antar HP &amp; Laptop)
                                             </h3>
-                                            <p class="text-[11px] text-emerald-900 mt-0.5">Hubungkan ke Google Sheets agar pengajuan cuti dari HP pegawai langsung muncul di HP Kabag &amp; Laptop Admin.</p>
+                                            <p class="text-[11px] text-emerald-900 mt-0.5">Hubungkan ke Google Sheets agar pengajuan cuti &amp; Info Kepegawaian dari laptop langsung tampil di HP.</p>
                                         </div>
                                         <span id="setting-gsheet-badge" class="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white text-stone-700 border border-emerald-300">
                                             Cloud Sync Aktif
@@ -1619,20 +1635,27 @@
                                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                                                 Uji &amp; Sinkronkan
                                             </button>
-                                            <button type="button" onclick="forcePushAllToGoogleSheets()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-400 transition-colors shrink-0 flex items-center justify-center gap-1.5" title="Kirim ulang seluruh data 97 pegawai dan riwayat pengajuan ke Google Sheets">
+                                            <button type="button" onclick="forcePushAllToGoogleSheets()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-400 transition-colors shrink-0 flex items-center justify-center gap-1.5" title="Kirim ulang seluruh data 97 pegawai, Info Kepegawaian, dan riwayat pengajuan ke Google Sheets">
                                                 <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-emerald-700"></i>
                                                 Kirim Ulang Data
                                             </button>
                                         </div>
+                                        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900">
+                                            <span>Pastikan Apps Script Anda menyimpan seluruh state (termasuk Info Kepegawaian) ke <code class="font-mono">System_State_JSON</code>:</span>
+                                            <button type="button" onclick="copyRecommendedAppsScript()" class="px-2.5 py-1 rounded-lg font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 flex items-center gap-1">
+                                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                                <span>Salin Kode Apps Script</span>
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-emerald-200">
                                         <div class="sm:col-span-4">
-                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Label / Tag Singkat</label>
+                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Label / Tag Singkat Info</label>
                                             <input type="text" id="setting-info-kepegawaian-badge" placeholder="Update BAUK" class="w-full px-3 py-2 text-base sm:text-xs font-semibold bg-white border border-[#C4D0E0] rounded-lg focus:ring-2 focus:ring-[#173366] outline-none">
                                         </div>
                                         <div class="sm:col-span-8">
-                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Isi Info Kepegawaian</label>
+                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Isi Info Kepegawaian (Tampil di Beranda &amp; HP Pegawai)</label>
                                             <textarea id="setting-info-kepegawaian-content" rows="4" placeholder="Tuliskan pengumuman atau info kepegawaian untuk pegawai..." class="w-full px-3 py-2 text-base sm:text-xs bg-white border border-[#C4D0E0] rounded-lg focus:ring-2 focus:ring-[#173366] outline-none leading-relaxed"></textarea>
                                         </div>
                                     </div>
@@ -1658,7 +1681,7 @@
                                 <div class="pt-3 flex justify-end border-t border-[#DCE4EE]">
                                     <button type="submit" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#0A192F] to-[#173366] hover:from-[#112240] hover:to-[#1E40AF] border border-[#C59B27]/50 shadow-sm transition-all flex items-center justify-center gap-2">
                                         <i data-lucide="save" class="w-4 h-4 text-[#D4AF37]"></i>
-                                        Simpan Pengaturan
+                                        Simpan Pengaturan &amp; Kirim ke Cloud
                                     </button>
                                 </div>
                             </form>
@@ -2271,11 +2294,9 @@
             if (!val) return "";
             const str = String(val).trim();
             if (!str) return "";
-            // Format YYYY-MM-DD langsung
             if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
                 return str;
             }
-            // Format ISO timestamp dari Google Sheets (mis. 2026-12-09T17:00:00.000Z) -> konversi ke tanggal lokal
             if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
                 const dt = new Date(str);
                 if (!isNaN(dt.getTime())) {
@@ -2286,12 +2307,10 @@
                 }
                 return str.slice(0, 10);
             }
-            // Format DD/MM/YYYY atau DD-MM-YYYY
             const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (dmyMatch) {
                 return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
             }
-            // Format tanggal teks Indonesia (mis. "10 Des 2026" atau "10 Desember 2026")
             const monthMap = {
                 jan: "01", januari: "01", january: "01",
                 feb: "02", februari: "02", february: "02",
@@ -2316,7 +2335,7 @@
 
         function normalizeRequestStatus(rawStatus) {
             const up = String(rawStatus || "").trim().toUpperCase();
-            if (up.includes("SETUJU") || up.includes("ACC") && !up.includes("MENUNGGU") && !up.includes("TOLAK") || up === "APPROVED") {
+            if (up.includes("SETUJU") || (up.includes("ACC") && !up.includes("MENUNGGU") && !up.includes("TOLAK")) || up === "APPROVED") {
                 return "Disetujui (ACC)";
             }
             if (up.includes("TOLAK") || up === "REJECTED") {
@@ -2807,7 +2826,6 @@
             const datePrefix = raw.includes(":") ? raw.split(":")[0].trim() : raw;
             if (datePrefix.includes(normTarget)) return true;
 
-            // Cek jika datePrefix adalah ISO timestamp dari Google Sheets
             const isoPrefixMatch = datePrefix.match(/\d{4}-\d{2}-\d{2}T[^\s:]*/);
             if (isoPrefixMatch && normalizeISODate(isoPrefixMatch[0]) === normTarget) {
                 return true;
@@ -2816,11 +2834,9 @@
             const aliases = monthAliases[monthIdx] || [];
             if (aliases.length > 0) {
                 const aliasPattern = aliases.join("|");
-                // Cocokkan tanggal tunggal, mis. "10 Des" atau "10 Desember 2026"
                 const nameRegex = new RegExp(`(^|\\b)0?${day}\\s+(${aliasPattern})(\\s+${year})?(\\b|$)`, "i");
                 if (nameRegex.test(datePrefix)) return true;
 
-                // Cocokkan rentang tanggal dalam bulan yang sama, mis. "9-11 Des" atau "9 s.d. 11 Desember"
                 const rangeRegex = new RegExp(`(^|\\b)(\\d{1,2})\\s*(?:-|–|s\\.d\\.|sd|to)\\s*(\\d{1,2})\\s+(${aliasPattern})(\\s+${year})?(\\b|$)`, "i");
                 const rangeMatch = datePrefix.match(rangeRegex);
                 if (rangeMatch) {
@@ -2858,29 +2874,59 @@
                 .map(a => a.unit);
         }
 
+        function getEffectiveKabagUnits(sessionObj) {
+            if (!sessionObj || sessionObj.role === "ADMIN") return [];
+            const unitSet = new Set(Array.isArray(sessionObj.kabagUnits) ? sessionObj.kabagUnits : []);
+            const emp = (appState.employees || []).find(e =>
+                (sessionObj.niy && String(e.niy).trim() === String(sessionObj.niy).trim()) ||
+                (sessionObj.name && e.name.toLowerCase() === String(sessionObj.name).trim().toLowerCase())
+            );
+            if (emp) {
+                getKabagUnitsForEmployee(emp).forEach(u => unitSet.add(u));
+            } else if (sessionObj.name) {
+                getKabagUnitsForEmployee({ name: sessionObj.name }).forEach(u => unitSet.add(u));
+            }
+            return Array.from(unitSet);
+        }
+
+        function canSessionApproveRequest(req, sessionObj) {
+            if (!req || !sessionObj) return false;
+            if (sessionObj.role === "ADMIN") return true;
+
+            const allowedUnits = getEffectiveKabagUnits(sessionObj).map(u => String(u || "").trim().toLowerCase());
+            const reqUnit = String(req.approverUnit || "").trim().toLowerCase();
+            if (reqUnit && allowedUnits.includes(reqUnit)) return true;
+
+            const cleanSessionName = String(sessionObj.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            const cleanReqApprover = String(req.approverName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            if (cleanSessionName && cleanReqApprover && (cleanSessionName === cleanReqApprover || cleanReqApprover.includes(cleanSessionName) || cleanSessionName.includes(cleanReqApprover))) {
+                return true;
+            }
+            return false;
+        }
+
         // =========================================================================
         // 5. KALAM ULAMA SALAF BERJALAN (MARQUEE) & MODAL BACAAN LENGKAP
         // =========================================================================
         function renderKalamUlamaMarquee() {
-            const itemsHtml = KALAM_ULAMA_QUOTES.map(q => `
+            const singlePassHtml = KALAM_ULAMA_QUOTES.map(q => `
                 <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
-                    <span class="text-[#FDE68A] font-serif text-sm font-bold" dir="rtl">${escapeHtml(q.arab)}</span>
+                    <span class="text-[#FDE68A] font-bold text-sm" dir="rtl">${escapeHtml(q.arab)}</span>
+                    <span class="text-white/40">&bull;</span>
                     <span class="text-white/95 font-medium">&ldquo;${escapeHtml(q.indo)}&rdquo;</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#053644] text-[#6EE7B7] border border-[#6EE7B7]/35">${escapeHtml(q.source)}</span>
-                    <span class="text-[#D4AF37] mx-2">&bull;</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/10 text-[#6EE7B7] border border-[#6EE7B7]/30">${escapeHtml(q.source)}</span>
                 </span>
-            `).join("");
+            `).join(`<span class="text-[#D4AF37] mx-4">&#10022;</span>`);
 
-            const doubledHtml = itemsHtml + itemsHtml;
+            const fullLoopHtml = `${singlePassHtml}<span class="text-[#D4AF37] mx-4">&#10022;</span>${singlePassHtml}`;
             const landingTrack = document.getElementById("landing-kalam-marquee-track");
             const appTrack = document.getElementById("app-kalam-marquee-track");
-            if (landingTrack) landingTrack.innerHTML = doubledHtml;
-            if (appTrack) appTrack.innerHTML = doubledHtml;
+            if (landingTrack) landingTrack.innerHTML = fullLoopHtml;
+            if (appTrack) appTrack.innerHTML = fullLoopHtml;
 
-            // Render juga ke daftar modal & tab Info Dalil
             const cardsHtml = KALAM_ULAMA_QUOTES.map((q, idx) => `
                 <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] space-y-2">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0A192F] text-[#E5C158]">Mutiara #${idx + 1}</span>
                         <span class="text-[11px] font-bold text-[#173366]">${escapeHtml(q.source)}</span>
                     </div>
@@ -2911,10 +2957,8 @@
         // =========================================================================
         function openKalender2027Modal() {
             const modal = document.getElementById("modal-kalender-2027");
-            if (modal) {
-                modal.classList.remove("hidden");
-                renderKalender2027();
-            }
+            renderKalender2027();
+            if (modal) modal.classList.remove("hidden");
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2925,12 +2969,15 @@
 
         function renderKalender2027() {
             const grid = document.getElementById("kalender-2027-grid");
-            const listContainer = document.getElementById("kalender-2027-holiday-list");
-            const filterEl = document.getElementById("kalender-2027-month-filter");
+            const listBox = document.getElementById("kalender-2027-holiday-list");
+            const monthFilter = document.getElementById("kalender-2027-month-filter")?.value || "ALL";
             if (!grid) return;
 
-            const monthFilter = filterEl ? filterEl.value : "ALL";
-            const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const monthNames = [
+                "Januari 2027", "Februari 2027", "Maret 2027", "April 2027",
+                "Mei 2027", "Juni 2027", "Juli 2027", "Agustus 2027",
+                "September 2027", "Oktober 2027", "November 2027", "Desember 2027"
+            ];
             const dayHeaders = ["Ahd", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
             const holidayMap = {};
@@ -2948,114 +2995,106 @@
                 const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
                 let cellsHtml = "";
 
-                for (let empty = 0; empty < firstDay; empty++) {
-                    cellsHtml += `<div class="h-8"></div>`;
+                for (let b = 0; b < firstDay; b++) {
+                    cellsHtml += `<div class="h-7"></div>`;
                 }
 
                 for (let d = 1; d <= daysInMonth; d++) {
                     const iso = `2027-${String(mIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-                    const dayOfWeek = new Date(2027, mIdx, d).getDay();
+                    const dow = new Date(2027, mIdx, d).getDay();
                     const hols = holidayMap[iso] || [];
-                    const isLibur = hols.some(h => h.type === "LIBUR");
-                    const isCutiBersama = hols.some(h => h.type === "CUTI_BERSAMA");
-                    const isSunday = dayOfWeek === 0;
-                    const tooltip = hols.map(h => h.title).join(" & ");
+                    const hasLibur = hols.some(h => h.type === "LIBUR");
+                    const hasCutiBersama = hols.some(h => h.type === "CUTI_BERSAMA");
+                    const titleTooltip = hols.map(h => h.title).join(" | ");
 
-                    let cellClass = "text-stone-700 hover:bg-[#F0F5FA]";
+                    let cellCls = "h-7 rounded-lg flex items-center justify-center text-[11px] font-bold ";
                     if (iso === "2027-01-01") {
-                        cellClass = "bg-[#0A192F] text-[#FDE68A] font-extrabold ring-1 ring-[#D4AF37]";
-                    } else if (isLibur) {
-                        cellClass = "bg-rose-600 text-white font-extrabold shadow-xs";
-                    } else if (isCutiBersama) {
-                        cellClass = "bg-amber-200 text-amber-950 font-extrabold border border-amber-400";
-                    } else if (isSunday) {
-                        cellClass = "text-rose-600 font-bold bg-rose-50/70";
+                        cellCls += "bg-[#0A192F] text-[#FDE68A] ring-2 ring-rose-500";
+                    } else if (hasLibur) {
+                        cellCls += "bg-rose-600 text-white";
+                    } else if (hasCutiBersama) {
+                        cellCls += "bg-amber-200 text-amber-950 border border-amber-400";
+                    } else if (dow === 0) {
+                        cellCls += "text-rose-600 bg-rose-50/70";
+                    } else {
+                        cellCls += "text-stone-700 hover:bg-[#F0F5FA]";
                     }
 
-                    cellsHtml += `<div title="${escapeHtml(tooltip || (isSunday ? "Hari Ahad" : ""))}" class="h-8 rounded-lg flex items-center justify-center text-xs ${cellClass}">${d}</div>`;
+                    cellsHtml += `<div class="${cellCls}" title="${escapeHtml(titleTooltip)}">${d}</div>`;
                 }
 
-                const monthHolidays = HOLIDAYS_2027.filter(h => parseInt(h.date.split("-")[1], 10) - 1 === mIdx);
-                const notesHtml = monthHolidays.length > 0
-                    ? monthHolidays.map(h => `
-                        <div class="flex items-start gap-1.5 text-[10px] leading-snug">
-                            <span class="px-1.5 py-0.5 rounded font-extrabold shrink-0 ${h.type === "LIBUR" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900"}">${parseInt(h.date.split("-")[2], 10)}</span>
-                            <span class="text-stone-700">${escapeHtml(h.title)}</span>
-                        </div>
-                    `).join("")
-                    : `<p class="text-[10px] text-stone-400 italic">Tidak ada libur nasional tambahan</p>`;
-
                 return `
-                    <div class="rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] p-3.5 flex flex-col justify-between space-y-3">
-                        <div>
-                            <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#DCE4EE]">
-                                <h4 class="font-serif text-sm font-extrabold text-[#0A192F]">${monthNames[mIdx]} 2027</h4>
-                                <span class="text-[10px] font-bold text-[#173366]">${monthHolidays.length} Hari Khusus</span>
-                            </div>
-                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-stone-400 mb-1">
-                                ${dayHeaders.map((dh, idx) => `<div class="${idx === 0 ? "text-rose-600" : ""}">${dh}</div>`).join("")}
-                            </div>
-                            <div class="grid grid-cols-7 gap-1 text-center">
-                                ${cellsHtml}
-                            </div>
+                    <div class="p-3.5 rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] space-y-2">
+                        <div class="flex items-center justify-between pb-1.5 border-b border-[#DCE4EE]">
+                            <h4 class="font-serif text-sm font-extrabold text-[#0A192F]">${monthNames[mIdx]}</h4>
+                            ${mIdx === 0 ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#0A192F] text-[#FDE68A]">Reset 1 Jan</span>` : ""}
                         </div>
-                        <div class="pt-2 border-t border-[#DCE4EE] space-y-1">
-                            ${notesHtml}
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-stone-400">
+                            ${dayHeaders.map((dh, i) => `<div class="${i === 0 ? "text-rose-600" : ""}">${dh}</div>`).join("")}
                         </div>
+                        <div class="grid grid-cols-7 gap-1 text-center">${cellsHtml}</div>
                     </div>
                 `;
             }).join("");
 
-            if (listContainer) {
-                listContainer.innerHTML = HOLIDAYS_2027.map(h => `
-                    <div class="p-2.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="font-bold text-[#0A192F] truncate">${escapeHtml(h.title)}</p>
-                            <p class="text-[11px] text-stone-500">${formatFullIndoDateWithDay(h.date)}</p>
+            if (listBox) {
+                listBox.innerHTML = HOLIDAYS_2027.map(h => {
+                    const isLibur = h.type === "LIBUR";
+                    return `
+                        <div class="p-2.5 rounded-xl bg-white border border-[#DCE4EE] flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-[#0A192F] truncate">${escapeHtml(h.title)}</p>
+                                <p class="text-[11px] text-stone-500">${formatFullIndoDateWithDay(h.date)}</p>
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isLibur ? "bg-rose-100 text-rose-800 border border-rose-300" : "bg-amber-100 text-amber-900 border border-amber-300"}">
+                                ${isLibur ? "Libur Nasional" : "Cuti Bersama"}
+                            </span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${h.type === "LIBUR" ? "bg-rose-100 text-rose-800 border border-rose-300" : "bg-amber-100 text-amber-900 border border-amber-300"}">
-                            ${h.type === "LIBUR" ? "Libur Nasional" : "Cuti Bersama"}
-                        </span>
-                    </div>
-                `).join("");
+                    `;
+                }).join("");
             }
         }
 
         function checkHolidaysInDateRange(startStr, endStr) {
-            if (!startStr) return [];
-            const end = endStr || startStr;
-            const found = [];
+            if (!startStr || !endStr) return [];
             const sParts = startStr.split("-").map(Number);
-            const eParts = end.split("-").map(Number);
+            const eParts = endStr.split("-").map(Number);
             if (sParts.length !== 3 || eParts.length !== 3) return [];
 
             const cur = new Date(sParts[0], sParts[1] - 1, sParts[2]);
-            const last = new Date(eParts[0], eParts[1] - 1, eParts[2]);
-            let safety = 0;
+            const end = new Date(eParts[0], eParts[1] - 1, eParts[2]);
+            const notes = [];
+            let guard = 0;
 
-            while (cur <= last && safety < 60) {
-                const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-                const hols = HOLIDAYS_2027.filter(h => h.date === iso);
-                hols.forEach(h => {
-                    found.push(`${formatIndoDate(iso)}: ${h.title} (${h.type === "LIBUR" ? "Libur Nasional" : "Cuti Bersama"})`);
-                });
-                if (cur.getDay() === 0 && hols.length === 0) {
-                    found.push(`${formatIndoDate(iso)}: Hari Ahad (Akhir Pekan)`);
+            while (cur <= end && guard < 60) {
+                const yyyy = cur.getFullYear();
+                const mm = String(cur.getMonth() + 1).padStart(2, "0");
+                const dd = String(cur.getDate()).padStart(2, "0");
+                const iso = `${yyyy}-${mm}-${dd}`;
+
+                const matchedHols = HOLIDAYS_2027.filter(h => h.date === iso);
+                if (matchedHols.length > 0) {
+                    matchedHols.forEach(h => {
+                        notes.push(`${formatIndoDate(iso)} (${h.title})`);
+                    });
+                } else if (cur.getDay() === 0) {
+                    notes.push(`${formatIndoDate(iso)} (Hari Ahad / Akhir Pekan)`);
                 }
+
                 cur.setDate(cur.getDate() + 1);
-                safety++;
+                guard++;
             }
-            return found;
+            return notes;
         }
 
         // =========================================================================
-        // 7. INSTALL PWA DI HP & NOTIFIKASI PERANGKAT REAL-TIME
+        // 7. MODAL PASANG APLIKASI DI HP, UNDUH IKON PNG & NOTIFIKASI PERANGKAT
         // =========================================================================
         function openInstallAppModal() {
             const modal = document.getElementById("modal-install-app");
-            const previewImg = document.getElementById("install-modal-icon-preview");
-            if (previewImg && window.ECUTI_APP_ICON_DATA_URL) {
-                previewImg.src = window.ECUTI_APP_ICON_DATA_URL;
+            const preview = document.getElementById("install-modal-icon-preview");
+            if (preview && window.ECUTI_APP_ICON_DATA_URL) {
+                preview.src = window.ECUTI_APP_ICON_DATA_URL;
             }
             if (modal) modal.classList.remove("hidden");
             if (window.lucide) lucide.createIcons();
@@ -3068,7 +3107,7 @@
 
         function downloadGeneratedAppIcon() {
             if (!window.ECUTI_APP_ICON_DATA_URL) {
-                showToast("Ikon aplikasi belum siap.", "warning");
+                showToast("Ikon aplikasi sedang disiapkan, silakan coba sesaat lagi.", "warning");
                 return;
             }
             const a = document.createElement("a");
@@ -3170,6 +3209,41 @@
             }
         }
 
+        function parseIncomingInfoKepegawaian(data) {
+            if (!data || typeof data !== "object") return null;
+            let rawInfo = data.infoKepegawaian || data.info_kepegawaian || data.info;
+            if (typeof rawInfo === "string") {
+                try {
+                    rawInfo = JSON.parse(rawInfo);
+                } catch (e) {
+                    if (rawInfo.trim()) {
+                        return {
+                            badge: String(data.infoBadge || DEFAULT_INFO_BADGE).trim(),
+                            content: rawInfo.trim()
+                        };
+                    }
+                    rawInfo = null;
+                }
+            }
+            if (rawInfo && typeof rawInfo === "object") {
+                const contentVal = rawInfo.content ?? rawInfo.isi ?? rawInfo.text ?? rawInfo.message;
+                const badgeVal = rawInfo.badge ?? rawInfo.label ?? rawInfo.tag;
+                if (contentVal !== undefined && String(contentVal).trim() !== "") {
+                    return {
+                        badge: (badgeVal && String(badgeVal).trim()) ? String(badgeVal).trim() : DEFAULT_INFO_BADGE,
+                        content: String(contentVal).trim()
+                    };
+                }
+            }
+            if (data.infoContent !== undefined && String(data.infoContent).trim() !== "") {
+                return {
+                    badge: String(data.infoBadge || DEFAULT_INFO_BADGE).trim(),
+                    content: String(data.infoContent).trim()
+                };
+            }
+            return null;
+        }
+
         async function pushToGoogleSheets(actionName = "SYNC_ALL", extraPayload = {}) {
             const url = (appState.gsheetUrl || "").trim();
             if (!url) return false;
@@ -3180,6 +3254,8 @@
                     timestamp: new Date().toISOString(),
                     activeYear: appState.activeYear,
                     infoKepegawaian: appState.infoKepegawaian,
+                    infoBadge: appState.infoKepegawaian?.badge || DEFAULT_INFO_BADGE,
+                    infoContent: appState.infoKepegawaian?.content || DEFAULT_INFO_CONTENT,
                     approvers: appState.approvers,
                     employees: appState.employees,
                     requests: appState.requests,
@@ -3226,15 +3302,43 @@
                         appState.archives["2026"] = JSON.parse(JSON.stringify(appState.employees));
                     }
                 }
-                if (Array.isArray(data.requests)) {
-                    appState.requests = sanitizeRequestList(data.requests);
+
+                const incomingReqsRaw = Array.isArray(data.requests)
+                    ? data.requests
+                    : (Array.isArray(data.pengajuan) ? data.pengajuan : null);
+
+                let hasUnsyncedLocalReqs = false;
+                if (incomingReqsRaw) {
+                    const cloudReqs = sanitizeRequestList(incomingReqsRaw);
+                    const cloudMap = new Map(cloudReqs.map(r => [String(r.id).trim(), r]));
+                    const localReqs = sanitizeRequestList(appState.requests || []);
+                    const mergedReqs = [];
+
+                    // Pertahankan pengajuan lokal yang belum masuk ke respons cloud (anti-hilang saat polling)
+                    localReqs.forEach(localR => {
+                        const key = String(localR.id).trim();
+                        if (!cloudMap.has(key)) {
+                            mergedReqs.push(localR);
+                            hasUnsyncedLocalReqs = true;
+                        }
+                    });
+
+                    cloudReqs.forEach(cloudR => {
+                        mergedReqs.push(cloudR);
+                    });
+
+                    appState.requests = mergedReqs;
                 }
+
                 if (data.approvers) {
                     appState.approvers = sanitizeApproversList(data.approvers, appState.approvers);
                 }
-                if (data.infoKepegawaian && data.infoKepegawaian.content) {
-                    appState.infoKepegawaian = data.infoKepegawaian;
+
+                const parsedInfo = parseIncomingInfoKepegawaian(data);
+                if (parsedInfo) {
+                    appState.infoKepegawaian = parsedInfo;
                 }
+
                 if (data.activeYear) {
                     appState.activeYear = parseInt(data.activeYear, 10) || appState.activeYear;
                 }
@@ -3260,12 +3364,11 @@
                             }
                         });
                     }
-                    const isApprover = currentSession.role === "ADMIN" || (Array.isArray(currentSession.kabagUnits) && currentSession.kabagUnits.length > 0);
+                    const isApprover = currentSession.role === "ADMIN" || getEffectiveKabagUnits(currentSession).length > 0;
                     if (isApprover) {
                         (appState.requests || []).forEach(r => {
                             if (!prevReqMap[r.id] && r.status === "Menunggu ACC") {
-                                const allowed = currentSession.role === "ADMIN" || (currentSession.kabagUnits || []).includes(r.approverUnit);
-                                if (allowed) {
+                                if (canSessionApproveRequest(r, currentSession)) {
                                     triggerDeviceNotification(
                                         "Pengajuan Cuti Baru Masuk",
                                         `${r.empName} (${r.empDiv}) mengajukan cuti ${r.days} hari (${formatIndoDateRange(r.startDate, r.endDate)}).`
@@ -3278,8 +3381,13 @@
 
                 saveAppState();
                 populateEmployeeDatalist();
+                updateInfoKepegawaianUI();
                 refreshAllViews();
                 updateCloudSyncUI("ok", "Cloud Sync Aktif");
+
+                if (hasUnsyncedLocalReqs) {
+                    pushToGoogleSheets("SYNC_ALL", { subAction: "MERGE_LOCAL_REQUESTS" });
+                }
                 return true;
             } catch (err) {
                 console.warn("Sinkronisasi GET Google Sheets gagal:", err);
@@ -3291,7 +3399,7 @@
         async function manualSyncNow() {
             const ok = await syncFromGoogleSheets(false);
             if (ok) {
-                showToast("Data terbaru berhasil disinkronkan dari Google Sheets!", "success");
+                showToast("Data & Info Kepegawaian terbaru berhasil disinkronkan dari Google Sheets!", "success");
             } else {
                 showToast("Belum dapat terhubung ke Google Sheets, menampilkan data lokal tersimpan.", "warning");
             }
@@ -3323,9 +3431,94 @@
             }
             const ok = await pushToGoogleSheets("FORCE_OVERWRITE_ALL");
             if (ok) {
-                showToast("Seluruh data 97 pegawai & pengajuan berhasil dikirim ulang ke Google Sheets!", "success");
+                showToast("Seluruh data 97 pegawai, Info Kepegawaian & pengajuan berhasil dikirim ulang ke Google Sheets!", "success");
             } else {
                 showToast("Gagal mengirim ulang data ke Google Sheets.", "error");
+            }
+        }
+
+        function copyRecommendedAppsScript() {
+            const scriptCode = [
+                "// Google Apps Script Backend untuk E-Cuti BAUK STAI Ali 2026",
+                "function doGet(e) {",
+                "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "  var stateSheet = ss.getSheetByName(\"System_State_JSON\");",
+                "  var jsonStr = \"\";",
+                "  if (stateSheet && stateSheet.getLastRow() >= 1) {",
+                "    jsonStr = stateSheet.getRange(1, 1).getValue();",
+                "  }",
+                "  var result = jsonStr ? JSON.parse(jsonStr) : { ok: true, employees: [], requests: [] };",
+                "  return ContentService.createTextOutput(JSON.stringify(result))",
+                "    .setMimeType(ContentService.MimeType.JSON);",
+                "}",
+                "",
+                "function doPost(e) {",
+                "  var lock = LockService.getScriptLock();",
+                "  lock.tryLock(15000);",
+                "  try {",
+                "    var payload = JSON.parse(e.postData.contents);",
+                "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "    var stateSheet = ss.getSheetByName(\"System_State_JSON\") || ss.insertSheet(\"System_State_JSON\");",
+                "    var existingRaw = stateSheet.getRange(1, 1).getValue();",
+                "    var state = existingRaw ? JSON.parse(existingRaw) : {};",
+                "",
+                "    if (payload.activeYear) state.activeYear = payload.activeYear;",
+                "    if (payload.infoKepegawaian) state.infoKepegawaian = payload.infoKepegawaian;",
+                "    if (payload.approvers) state.approvers = payload.approvers;",
+                "    if (payload.archives) state.archives = payload.archives;",
+                "    if (Array.isArray(payload.employees) && payload.employees.length > 0) {",
+                "      state.employees = payload.employees;",
+                "    }",
+                "    if (Array.isArray(payload.requests)) {",
+                "      state.requests = payload.requests;",
+                "    } else if (payload.request && payload.request.id) {",
+                "      state.requests = Array.isArray(state.requests) ? state.requests : [];",
+                "      var idx = state.requests.findIndex(function(r) { return r.id === payload.request.id; });",
+                "      if (idx >= 0) state.requests[idx] = payload.request;",
+                "      else state.requests.unshift(payload.request);",
+                "    }",
+                "",
+                "    stateSheet.getRange(1, 1).setValue(JSON.stringify(state));",
+                "",
+                "    if (Array.isArray(state.requests)) {",
+                "      var reqSheet = ss.getSheetByName(\"Pengajuan_Cuti\") || ss.insertSheet(\"Pengajuan_Cuti\");",
+                "      reqSheet.clearContents();",
+                "      var rows = [[\"ID Tiket\", \"NIY\", \"Nama Pegawai\", \"Bagian\", \"Unit ACC\", \"Pejabat ACC\", \"Jenis Cuti\", \"Mulai\", \"Selesai\", \"Hari\", \"Alasan\", \"Delegasi\", \"No HP\", \"Status\", \"Catatan\"]];",
+                "      state.requests.forEach(function(r) {",
+                "        rows.push([r.id, r.niy, r.empName, r.empDiv, r.approverUnit, r.approverName, r.leaveType, r.startDate, r.endDate, r.days, r.reason, r.delegate, r.phone, r.status, r.decisionNote || \"\"]);",
+                "      });",
+                "      reqSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);",
+                "    }",
+                "",
+                "    return ContentService.createTextOutput(JSON.stringify({ ok: true }))",
+                "      .setMimeType(ContentService.MimeType.JSON);",
+                "  } finally {",
+                "    lock.releaseLock();",
+                "  }",
+                "}"
+            ].join("\n");
+
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = scriptCode;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                const copied = document.execCommand("copy");
+                ta.remove();
+                if (copied) {
+                    showToast("Kode Google Apps Script berhasil disalin ke clipboard!", "success");
+                    return;
+                }
+            } catch (e) {}
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(scriptCode)
+                    .then(() => showToast("Kode Google Apps Script berhasil disalin ke clipboard!", "success"))
+                    .catch(() => showToast("Gagal menyalin otomatis. Silakan periksa izin clipboard browser.", "warning"));
+            } else {
+                showToast("Browser tidak mendukung penyalinan otomatis.", "warning");
             }
         }
 
@@ -3474,7 +3667,6 @@
 
             let matchedEmp = findMatchedEmployee();
 
-            // Jika belum ditemukan secara lokal & Cloud Sync aktif, coba tarik data terbaru dulu
             if (!matchedEmp && appState.gsheetUrl) {
                 await syncFromGoogleSheets(true);
                 matchedEmp = findMatchedEmployee();
@@ -3679,7 +3871,7 @@
             } else {
                 if (navAdm) navAdm.classList.add("hidden");
                 if (navEmp) navEmp.classList.remove("hidden");
-                const isKabag = currentSession && Array.isArray(currentSession.kabagUnits) && currentSession.kabagUnits.length > 0;
+                const isKabag = currentSession && getEffectiveKabagUnits(currentSession).length > 0;
                 if (navKabagBtn) {
                     if (isKabag) navKabagBtn.classList.remove("hidden");
                     else navKabagBtn.classList.add("hidden");
@@ -3711,7 +3903,6 @@
         }
 
         function logoutUser() {
-            stopBackgroundSyncPolling();
             saveSession(null);
             const landingView = document.getElementById("landing-login-view");
             const appShell = document.getElementById("authenticated-app-shell");
@@ -3723,6 +3914,7 @@
             const passInput = document.getElementById("landing-password");
             if (passInput) passInput.value = "";
             switchLandingSection("login");
+            startBackgroundSyncPolling();
             showToast("Anda telah keluar dari akun E-Cuti BAUK.", "info");
         }
 
@@ -3762,7 +3954,6 @@
             const topTitle = document.getElementById("topbar-page-title");
             if (topTitle) topTitle.textContent = titleMap[tabId] || "E-Cuti BAUK";
 
-            // Highlight tombol navigasi desktop
             document.querySelectorAll(".nav-btn").forEach(btn => {
                 btn.classList.remove("text-white", "border-b-2", "border-[#6EE7B7]", "font-bold");
                 btn.classList.add("text-white/80", "font-semibold");
@@ -3787,7 +3978,6 @@
 
             renderMobileBottomNav();
 
-            // Render konten spesifik tab yang dibuka
             if (tabId === "profil-saya") {
                 renderPersonalProfile();
             } else if (tabId === "dashboard") {
@@ -3822,7 +4012,7 @@
                     { id: "pengaturan", label: "Setelan", icon: "settings" }
                 ];
             } else {
-                const isKabag = Array.isArray(currentSession.kabagUnits) && currentSession.kabagUnits.length > 0;
+                const isKabag = getEffectiveKabagUnits(currentSession).length > 0;
                 items = [
                     { id: "profil-saya", label: "Kuota Saya", icon: "user-check" },
                     { id: "pengajuan", label: "Ajukan Cuti", icon: "file-plus-2" }
@@ -3852,11 +4042,9 @@
 
         function getVisiblePendingCount() {
             if (!currentSession) return 0;
-            if (currentSession.role === "ADMIN") {
-                return appState.requests.filter(r => r.status === "Menunggu ACC").length;
-            }
-            const units = currentSession.kabagUnits || [];
-            return appState.requests.filter(r => r.status === "Menunggu ACC" && units.includes(r.approverUnit)).length;
+            return (appState.requests || []).filter(r =>
+                r.status === "Menunggu ACC" && canSessionApproveRequest(r, currentSession)
+            ).length;
         }
 
         function updatePendingBadges() {
@@ -3871,6 +4059,7 @@
         function refreshAllViews() {
             updatePendingBadges();
             updateInfoKepegawaianUI();
+            if (!currentSession) return;
             if (activeTabId === "profil-saya") renderPersonalProfile();
             else if (activeTabId === "dashboard") renderDashboard();
             else if (activeTabId === "pengajuan") {
@@ -4262,7 +4451,6 @@
             setTxt("kpi-warning", String(fullCount));
             setTxt("warning-count-badge", String(warningEmployees.length));
 
-            // Panel Peringatan Kuota
             const warnList = document.getElementById("quota-warning-list");
             if (warnList) {
                 if (warningEmployees.length === 0) {
@@ -4282,7 +4470,6 @@
                 }
             }
 
-            // Tabel Rekapitulasi per Bagian
             const divisions = ["DOSEN", "ASISTEN DOSEN", "STAF", "SECURITY", "OB & CS", "KANTIN & KOPI ALI", "PEMASAK"];
             const deptTbody = document.getElementById("dept-summary-tbody");
             const deptUsedArr = [];
@@ -4318,7 +4505,6 @@
                 }).join("");
             }
 
-            // Render Grafik Chart.js jika tersedia
             if (window.Chart) {
                 const barCanvas = document.getElementById("chartDeptBar");
                 if (barCanvas) {
@@ -4341,7 +4527,6 @@
                     });
                 }
 
-                // Klasifikasi Alasan Cuti
                 const reasonBuckets = { "Keluarga / Acara": 0, "Sakit / Kontrol RS": 0, "Safar / Tugas Luar": 0, "Lainnya": 0 };
                 appState.employees.forEach(emp => {
                     (emp.slots || []).forEach(s => {
@@ -4375,7 +4560,6 @@
                     });
                 }
 
-                // Distribusi Bulanan (Jan - Des 2026)
                 const monthlyCounts = new Array(12).fill(0);
                 const mKeys = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "sep", "okt", "nov", "des"];
                 appState.employees.forEach(emp => {
@@ -4686,7 +4870,6 @@
                 return;
             }
 
-            // VALIDASI ANTI-DUPLIKAT: Cek apakah pegawai yang sama sudah mengajukan pada tanggal/rentang hari yang sama
             const duplicateReq = appState.requests.find(r => {
                 if (r.status === "Ditolak") return false;
                 const sameEmp = String(r.niy).trim() === String(emp.niy).trim() || r.empName.toLowerCase() === emp.name.toLowerCase();
@@ -4708,7 +4891,17 @@
                 return;
             }
 
-            const ticketNo = `REQ-${appState.activeYear}-${String(appState.requests.length + 1).padStart(3, "0")}`;
+            let maxSeq = 0;
+            const yearPrefix = `REQ-${appState.activeYear}-`;
+            (appState.requests || []).forEach(r => {
+                const idStr = String(r.id || "");
+                if (idStr.startsWith(yearPrefix)) {
+                    const num = parseInt(idStr.slice(yearPrefix.length), 10);
+                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                }
+            });
+            const ticketNo = `${yearPrefix}${String(Math.max(maxSeq, (appState.requests || []).length) + 1).padStart(3, "0")}`;
+
             const newReq = {
                 id: ticketNo,
                 createdAt: new Date().toISOString(),
@@ -4733,12 +4926,15 @@
             };
 
             appState.requests.unshift(newReq);
+            approvalStatusFilter = "ALL";
+            const appDeptFilterEl = document.getElementById("approval-dept-filter");
+            if (appDeptFilterEl) appDeptFilterEl.value = "ALL";
+
             saveAppState();
             updatePendingBadges();
             renderMyRequestStatusList();
             pushToGoogleSheets("NEW_REQUEST", { request: newReq });
 
-            // Siapkan tautan WhatsApp ke Atasan Bagian
             const waBanner = document.getElementById("wa-notify-banner");
             const waDesc = document.getElementById("wa-notify-desc");
             const waLink = document.getElementById("wa-notify-link");
@@ -4754,7 +4950,6 @@
                 waBanner.classList.remove("hidden");
             }
 
-            // Tampilkan popup animasi centang di tengah layar
             showSubmissionFeedbackModal("SUCCESS", {
                 ticketId: ticketNo,
                 empName: emp.name,
@@ -4832,12 +5027,20 @@
                     `;
                 }
                 if (actions) {
+                    const canOpenAcc = currentSession && (currentSession.role === "ADMIN" || getEffectiveKabagUnits(currentSession).length > 0);
+                    const openAccBtnHtml = canOpenAcc
+                        ? `<button type="button" onclick="closeSubmissionFeedbackModal(); setApprovalStatusFilter('ALL'); switchTab('approval');" class="py-3 px-4 rounded-2xl text-xs font-extrabold text-white bg-[#173366] hover:bg-[#0A192F] shadow-sm flex items-center justify-center gap-1.5">
+                            <i data-lucide="stamp" class="w-4 h-4 text-[#E5C158]"></i>
+                            <span>Buka ACC</span>
+                        </button>`
+                        : "";
                     actions.innerHTML = `
                         <a href="${info.waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-2xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm flex items-center justify-center gap-1.5">
                             <i data-lucide="message-circle" class="w-4 h-4"></i>
                             <span>Kabari Atasan via WA</span>
                         </a>
-                        <button type="button" onclick="closeSubmissionFeedbackModal()" class="py-3 px-5 rounded-2xl text-xs font-extrabold text-[#0A192F] bg-[#F0F5FA] hover:bg-[#E1EBF7] border border-[#C7D9F2]">
+                        ${openAccBtnHtml}
+                        <button type="button" onclick="closeSubmissionFeedbackModal()" class="py-3 px-4 rounded-2xl text-xs font-extrabold text-[#0A192F] bg-[#F0F5FA] hover:bg-[#E1EBF7] border border-[#C7D9F2]">
                             Selesai
                         </button>
                     `;
@@ -4933,17 +5136,20 @@
             }
 
             const deptFilter = isAdmin ? (document.getElementById("approval-dept-filter")?.value || "ALL") : "ALL";
-            const allowedUnits = currentSession.kabagUnits || [];
 
-            const filtered = appState.requests.filter(req => {
-                if (!isAdmin && !allowedUnits.includes(req.approverUnit)) return false;
-                if (deptFilter !== "ALL" && req.empDiv !== deptFilter) return false;
+            const filtered = (appState.requests || []).filter(req => {
+                if (!canSessionApproveRequest(req, currentSession)) return false;
+                if (deptFilter !== "ALL" && String(req.empDiv || "").toUpperCase() !== deptFilter) return false;
                 if (approvalStatusFilter !== "ALL" && req.status !== approvalStatusFilter) return false;
                 return true;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="col-span-full p-8 text-center rounded-3xl bg-white border border-dashed border-[#C4D0E0] text-xs text-stone-500">Tidak ada permohonan cuti pada filter ini.</div>`;
+                const totalMyQueue = (appState.requests || []).filter(req => canSessionApproveRequest(req, currentSession)).length;
+                const resetHint = (approvalStatusFilter !== "ALL" || deptFilter !== "ALL") && totalMyQueue > 0
+                    ? `<button type="button" onclick="document.getElementById('approval-dept-filter').value='ALL'; setApprovalStatusFilter('ALL');" class="mt-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#173366] hover:bg-[#0A192F]">Tampilkan Semua (${totalMyQueue} Pengajuan)</button>`
+                    : "";
+                container.innerHTML = `<div class="col-span-full p-8 text-center rounded-3xl bg-white border border-dashed border-[#C4D0E0] text-xs text-stone-500 space-y-2"><p>Tidak ada permohonan cuti pada filter ini.</p>${resetHint}</div>`;
                 return;
             }
 
@@ -5091,7 +5297,6 @@
                             needed--;
                         }
                     }
-                    // Jika slot penuh namun tetap di-ACC Admin, catat di slot terakhir atau perluas
                     while (needed > 0) {
                         emp.slots.push(slotLabel);
                         allocatedIndices.push(emp.slots.length - 1);
@@ -5129,7 +5334,6 @@
                             }
                         }
                     }
-                    // Padatkan & normalkan kembali ke kuota maksimal (10 / 12)
                     const remainingFilled = emp.slots.filter(s => s !== null && String(s).trim() !== "");
                     emp.slots = normalizeSlots(remainingFilled, maxQ);
                 }
@@ -5152,7 +5356,6 @@
             pushToGoogleSheets("DECISION_UPDATE", { request: req });
             closeDecisionModal();
 
-            // Tampilkan banner kirim kabar via WhatsApp ke HP Pegawai
             const waBanner = document.getElementById("approval-wa-employee-banner");
             const waTitle = document.getElementById("approval-wa-emp-title");
             const waDesc = document.getElementById("approval-wa-emp-desc");
@@ -5630,8 +5833,8 @@
             saveAppState();
             updateInfoKepegawaianUI();
             initLeaveForm();
-            pushToGoogleSheets("SETTINGS_UPDATED");
-            showToast("Pengaturan berhasil disimpan & disinkronkan!", "success");
+            pushToGoogleSheets("SYNC_ALL", { subAction: "SETTINGS_UPDATED" });
+            showToast("Pengaturan & Info Kepegawaian berhasil disimpan & dikirim ke Google Sheets!", "success");
         }
 
         function simulateJan1Reset2027() {
@@ -5661,7 +5864,7 @@
         }
 
         // =========================================================================
-        // 18. INISIALISASI SAAT HALAMAN DIMUAT
+        // 18. INISIALISASI SAAT HALAMAN DIMUAT & AUTO-SYNC SAAT HP DIBUKA KEMBALI
         // =========================================================================
         document.addEventListener("DOMContentLoaded", function () {
             try {
@@ -5673,9 +5876,10 @@
                     enterAuthenticatedApp();
                 } else {
                     switchLandingSection("login");
+                    startBackgroundSyncPolling();
                 }
 
-                // Tarik data terbaru dari Google Sheets di latar belakang sejak awal dibuka
+                // Tarik data & Info Kepegawaian terbaru dari Google Sheets sejak awal dibuka
                 if (appState.gsheetUrl) {
                     syncFromGoogleSheets(true);
                 }
@@ -5683,6 +5887,19 @@
                 console.error("Kesalahan saat inisialisasi aplikasi:", err);
             }
             if (window.lucide) lucide.createIcons();
+        });
+
+        // Sinkronisasi otomatis setiap kali aplikasi di HP dibuka kembali dari Home Screen / tab latar belakang
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible" && appState.gsheetUrl) {
+                syncFromGoogleSheets(true);
+            }
+        });
+
+        window.addEventListener("pageshow", function () {
+            if (appState.gsheetUrl) {
+                syncFromGoogleSheets(true);
+            }
         });
     </script>
 </body>
