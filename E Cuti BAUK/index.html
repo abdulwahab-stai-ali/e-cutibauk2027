@@ -516,7 +516,7 @@
 
                     <!-- KOLOM KIRI (DESKTOP) / KARTU BAWAH (MOBILE): INFO KEPEGAWAIAN & RINGKASAN LIBUR 2027 -->
                     <div class="order-2 lg:order-1 w-full max-w-[480px] lg:max-w-[270px] mx-auto lg:mx-0 lg:justify-self-start flex flex-col gap-3.5">
-                        <!-- KOTAK 1: INFO KEPEGAWAIAN -->
+                        <!-- KOTAK 1: INFO KEPEGAWAIAN (DENGAN SINKRONISASI REAL-TIME KE HP) -->
                         <aside class="relative rounded-2xl bg-[#0A192F]/88 backdrop-blur-md border border-[#D4AF37]/50 shadow-xl p-4 text-white flex flex-col justify-between overflow-hidden">
                             <div class="relative z-10 flex items-center justify-between gap-1.5 pb-2.5 border-b border-[#D4AF37]/30">
                                 <div class="flex items-center gap-1.5 min-w-0">
@@ -525,9 +525,14 @@
                                     </span>
                                     <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#E5C158] truncate">Info Kepegawaian</p>
                                 </div>
-                                <span id="landing-info-kepegawaian-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#050D1A]/85 text-[#E5C158] border border-[#D4AF37]/40 shrink-0">
-                                    Update BAUK
-                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span id="landing-info-kepegawaian-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#050D1A]/85 text-[#E5C158] border border-[#D4AF37]/40">
+                                        Update BAUK
+                                    </span>
+                                    <button type="button" onclick="manualSyncNow()" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#6EE7B7] border border-[#6EE7B7]/35 transition-all" title="Muat ulang Info Kepegawaian terbaru dari server">
+                                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="relative z-10 pt-2.5">
@@ -928,7 +933,12 @@
                                     <p class="text-xs text-stone-500">Pengumuman &amp; ketentuan administrasi cuti</p>
                                 </div>
                             </div>
-                            <span id="app-info-kepegawaian-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#FBF5E3] text-[#9A6B32] border border-[#D4AF37]">Update BAUK</span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="app-info-kepegawaian-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#FBF5E3] text-[#9A6B32] border border-[#D4AF37]">Update BAUK</span>
+                                <button type="button" onclick="manualSyncNow()" class="p-1.5 rounded-xl bg-[#F0F5FA] hover:bg-[#E1EBF7] text-[#173366] border border-[#C7D9F2]" title="Sinkronkan info terbaru">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         </div>
                         <p id="app-info-kepegawaian-content" class="text-xs sm:text-sm text-stone-700 leading-relaxed whitespace-pre-line"></p>
                     </div>
@@ -1604,7 +1614,7 @@
                                                 <i data-lucide="cloud-cog" class="w-4 h-4 text-emerald-700"></i>
                                                 Sinkronisasi Real-Time Google Sheets (Antar HP &amp; Laptop)
                                             </h3>
-                                            <p class="text-[11px] text-emerald-900 mt-0.5">Hubungkan ke Google Sheets agar pengajuan cuti dari HP pegawai langsung muncul di HP Kabag &amp; Laptop Admin.</p>
+                                            <p class="text-[11px] text-emerald-900 mt-0.5">Hubungkan ke Google Sheets agar pengajuan cuti &amp; Info Kepegawaian dari laptop langsung tampil di HP.</p>
                                         </div>
                                         <span id="setting-gsheet-badge" class="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white text-stone-700 border border-emerald-300">
                                             Cloud Sync Aktif
@@ -1619,20 +1629,27 @@
                                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                                                 Uji &amp; Sinkronkan
                                             </button>
-                                            <button type="button" onclick="forcePushAllToGoogleSheets()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-400 transition-colors shrink-0 flex items-center justify-center gap-1.5" title="Kirim ulang seluruh data 97 pegawai dan riwayat pengajuan ke Google Sheets">
+                                            <button type="button" onclick="forcePushAllToGoogleSheets()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-400 transition-colors shrink-0 flex items-center justify-center gap-1.5" title="Kirim ulang seluruh data 97 pegawai, Info Kepegawaian, dan riwayat pengajuan ke Google Sheets">
                                                 <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-emerald-700"></i>
                                                 Kirim Ulang Data
                                             </button>
                                         </div>
+                                        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900">
+                                            <span>Pastikan Apps Script Anda menyimpan seluruh state (termasuk Info Kepegawaian) ke <code class="font-mono">System_State_JSON</code>:</span>
+                                            <button type="button" onclick="copyRecommendedAppsScript()" class="px-2.5 py-1 rounded-lg font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 flex items-center gap-1">
+                                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                                <span>Salin Kode Apps Script</span>
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-emerald-200">
                                         <div class="sm:col-span-4">
-                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Label / Tag Singkat</label>
+                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Label / Tag Singkat Info</label>
                                             <input type="text" id="setting-info-kepegawaian-badge" placeholder="Update BAUK" class="w-full px-3 py-2 text-base sm:text-xs font-semibold bg-white border border-[#C4D0E0] rounded-lg focus:ring-2 focus:ring-[#173366] outline-none">
                                         </div>
                                         <div class="sm:col-span-8">
-                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Isi Info Kepegawaian</label>
+                                            <label class="block text-[11px] font-bold text-[#0A192F] mb-1">Isi Info Kepegawaian (Tampil di Beranda &amp; HP Pegawai)</label>
                                             <textarea id="setting-info-kepegawaian-content" rows="4" placeholder="Tuliskan pengumuman atau info kepegawaian untuk pegawai..." class="w-full px-3 py-2 text-base sm:text-xs bg-white border border-[#C4D0E0] rounded-lg focus:ring-2 focus:ring-[#173366] outline-none leading-relaxed"></textarea>
                                         </div>
                                     </div>
@@ -1658,7 +1675,7 @@
                                 <div class="pt-3 flex justify-end border-t border-[#DCE4EE]">
                                     <button type="submit" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#0A192F] to-[#173366] hover:from-[#112240] hover:to-[#1E40AF] border border-[#C59B27]/50 shadow-sm transition-all flex items-center justify-center gap-2">
                                         <i data-lucide="save" class="w-4 h-4 text-[#D4AF37]"></i>
-                                        Simpan Pengaturan
+                                        Simpan Pengaturan &amp; Kirim ke Cloud
                                     </button>
                                 </div>
                             </form>
@@ -2271,11 +2288,9 @@
             if (!val) return "";
             const str = String(val).trim();
             if (!str) return "";
-            // Format YYYY-MM-DD langsung
             if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
                 return str;
             }
-            // Format ISO timestamp dari Google Sheets (mis. 2026-12-09T17:00:00.000Z) -> konversi ke tanggal lokal
             if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
                 const dt = new Date(str);
                 if (!isNaN(dt.getTime())) {
@@ -2286,12 +2301,10 @@
                 }
                 return str.slice(0, 10);
             }
-            // Format DD/MM/YYYY atau DD-MM-YYYY
             const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (dmyMatch) {
                 return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
             }
-            // Format tanggal teks Indonesia (mis. "10 Des 2026" atau "10 Desember 2026")
             const monthMap = {
                 jan: "01", januari: "01", january: "01",
                 feb: "02", februari: "02", february: "02",
@@ -2316,7 +2329,7 @@
 
         function normalizeRequestStatus(rawStatus) {
             const up = String(rawStatus || "").trim().toUpperCase();
-            if (up.includes("SETUJU") || up.includes("ACC") && !up.includes("MENUNGGU") && !up.includes("TOLAK") || up === "APPROVED") {
+            if (up.includes("SETUJU") || (up.includes("ACC") && !up.includes("MENUNGGU") && !up.includes("TOLAK")) || up === "APPROVED") {
                 return "Disetujui (ACC)";
             }
             if (up.includes("TOLAK") || up === "REJECTED") {
@@ -2807,7 +2820,6 @@
             const datePrefix = raw.includes(":") ? raw.split(":")[0].trim() : raw;
             if (datePrefix.includes(normTarget)) return true;
 
-            // Cek jika datePrefix adalah ISO timestamp dari Google Sheets
             const isoPrefixMatch = datePrefix.match(/\d{4}-\d{2}-\d{2}T[^\s:]*/);
             if (isoPrefixMatch && normalizeISODate(isoPrefixMatch[0]) === normTarget) {
                 return true;
@@ -2816,11 +2828,9 @@
             const aliases = monthAliases[monthIdx] || [];
             if (aliases.length > 0) {
                 const aliasPattern = aliases.join("|");
-                // Cocokkan tanggal tunggal, mis. "10 Des" atau "10 Desember 2026"
                 const nameRegex = new RegExp(`(^|\\b)0?${day}\\s+(${aliasPattern})(\\s+${year})?(\\b|$)`, "i");
                 if (nameRegex.test(datePrefix)) return true;
 
-                // Cocokkan rentang tanggal dalam bulan yang sama, mis. "9-11 Des" atau "9 s.d. 11 Desember"
                 const rangeRegex = new RegExp(`(^|\\b)(\\d{1,2})\\s*(?:-|–|s\\.d\\.|sd|to)\\s*(\\d{1,2})\\s+(${aliasPattern})(\\s+${year})?(\\b|$)`, "i");
                 const rangeMatch = datePrefix.match(rangeRegex);
                 if (rangeMatch) {
@@ -2877,7 +2887,6 @@
             if (landingTrack) landingTrack.innerHTML = doubledHtml;
             if (appTrack) appTrack.innerHTML = doubledHtml;
 
-            // Render juga ke daftar modal & tab Info Dalil
             const cardsHtml = KALAM_ULAMA_QUOTES.map((q, idx) => `
                 <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -3170,6 +3179,41 @@
             }
         }
 
+        function parseIncomingInfoKepegawaian(data) {
+            if (!data || typeof data !== "object") return null;
+            let rawInfo = data.infoKepegawaian || data.info_kepegawaian || data.info;
+            if (typeof rawInfo === "string") {
+                try {
+                    rawInfo = JSON.parse(rawInfo);
+                } catch (e) {
+                    if (rawInfo.trim()) {
+                        return {
+                            badge: String(data.infoBadge || DEFAULT_INFO_BADGE).trim(),
+                            content: rawInfo.trim()
+                        };
+                    }
+                    rawInfo = null;
+                }
+            }
+            if (rawInfo && typeof rawInfo === "object") {
+                const contentVal = rawInfo.content ?? rawInfo.isi ?? rawInfo.text ?? rawInfo.message;
+                const badgeVal = rawInfo.badge ?? rawInfo.label ?? rawInfo.tag;
+                if (contentVal !== undefined && String(contentVal).trim() !== "") {
+                    return {
+                        badge: (badgeVal && String(badgeVal).trim()) ? String(badgeVal).trim() : DEFAULT_INFO_BADGE,
+                        content: String(contentVal).trim()
+                    };
+                }
+            }
+            if (data.infoContent !== undefined && String(data.infoContent).trim() !== "") {
+                return {
+                    badge: String(data.infoBadge || DEFAULT_INFO_BADGE).trim(),
+                    content: String(data.infoContent).trim()
+                };
+            }
+            return null;
+        }
+
         async function pushToGoogleSheets(actionName = "SYNC_ALL", extraPayload = {}) {
             const url = (appState.gsheetUrl || "").trim();
             if (!url) return false;
@@ -3180,6 +3224,8 @@
                     timestamp: new Date().toISOString(),
                     activeYear: appState.activeYear,
                     infoKepegawaian: appState.infoKepegawaian,
+                    infoBadge: appState.infoKepegawaian?.badge || DEFAULT_INFO_BADGE,
+                    infoContent: appState.infoKepegawaian?.content || DEFAULT_INFO_CONTENT,
                     approvers: appState.approvers,
                     employees: appState.employees,
                     requests: appState.requests,
@@ -3232,9 +3278,12 @@
                 if (data.approvers) {
                     appState.approvers = sanitizeApproversList(data.approvers, appState.approvers);
                 }
-                if (data.infoKepegawaian && data.infoKepegawaian.content) {
-                    appState.infoKepegawaian = data.infoKepegawaian;
+
+                const parsedInfo = parseIncomingInfoKepegawaian(data);
+                if (parsedInfo) {
+                    appState.infoKepegawaian = parsedInfo;
                 }
+
                 if (data.activeYear) {
                     appState.activeYear = parseInt(data.activeYear, 10) || appState.activeYear;
                 }
@@ -3278,6 +3327,7 @@
 
                 saveAppState();
                 populateEmployeeDatalist();
+                updateInfoKepegawaianUI();
                 refreshAllViews();
                 updateCloudSyncUI("ok", "Cloud Sync Aktif");
                 return true;
@@ -3291,7 +3341,7 @@
         async function manualSyncNow() {
             const ok = await syncFromGoogleSheets(false);
             if (ok) {
-                showToast("Data terbaru berhasil disinkronkan dari Google Sheets!", "success");
+                showToast("Data & Info Kepegawaian terbaru berhasil disinkronkan dari Google Sheets!", "success");
             } else {
                 showToast("Belum dapat terhubung ke Google Sheets, menampilkan data lokal tersimpan.", "warning");
             }
@@ -3323,9 +3373,60 @@
             }
             const ok = await pushToGoogleSheets("FORCE_OVERWRITE_ALL");
             if (ok) {
-                showToast("Seluruh data 97 pegawai & pengajuan berhasil dikirim ulang ke Google Sheets!", "success");
+                showToast("Seluruh data 97 pegawai, Info Kepegawaian & pengajuan berhasil dikirim ulang ke Google Sheets!", "success");
             } else {
                 showToast("Gagal mengirim ulang data ke Google Sheets.", "error");
+            }
+        }
+
+        function copyRecommendedAppsScript() {
+            const scriptCode = `// Google Apps Script Backend untuk E-Cuti BAUK STAI Ali 2026
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var stateSheet = ss.getSheetByName("System_State_JSON");
+  var jsonStr = "";
+  if (stateSheet && stateSheet.getLastRow() >= 1) {
+    jsonStr = stateSheet.getRange(1, 1).getValue();
+  }
+  var result = jsonStr ? JSON.parse(jsonStr) : { ok: true, employees: [], requests: [] };
+  return ContentService.createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(15000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var stateSheet = ss.getSheetByName("System_State_JSON") || ss.insertSheet("System_State_JSON");
+    var existingRaw = stateSheet.getRange(1, 1).getValue();
+    var state = existingRaw ? JSON.parse(existingRaw) : {};
+
+    if (payload.activeYear) state.activeYear = payload.activeYear;
+    if (payload.infoKepegawaian) state.infoKepegawaian = payload.infoKepegawaian;
+    if (payload.approvers) state.approvers = payload.approvers;
+    if (payload.archives) state.archives = payload.archives;
+    if (Array.isArray(payload.employees) && payload.employees.length > 0) {
+      state.employees = payload.employees;
+    }
+    if (Array.isArray(payload.requests)) {
+      state.requests = payload.requests;
+    }
+
+    stateSheet.getRange(1, 1).setValue(JSON.stringify(state));
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(scriptCode)
+                    .then(() => showToast("Kode Google Apps Script berhasil disalin ke clipboard!", "success"))
+                    .catch(() => showToast("Gagal menyalin otomatis. Silakan periksa izin clipboard browser.", "warning"));
+            } else {
+                showToast("Browser tidak mendukung penyalinan otomatis.", "warning");
             }
         }
 
@@ -3474,7 +3575,6 @@
 
             let matchedEmp = findMatchedEmployee();
 
-            // Jika belum ditemukan secara lokal & Cloud Sync aktif, coba tarik data terbaru dulu
             if (!matchedEmp && appState.gsheetUrl) {
                 await syncFromGoogleSheets(true);
                 matchedEmp = findMatchedEmployee();
@@ -3711,7 +3811,6 @@
         }
 
         function logoutUser() {
-            stopBackgroundSyncPolling();
             saveSession(null);
             const landingView = document.getElementById("landing-login-view");
             const appShell = document.getElementById("authenticated-app-shell");
@@ -3723,6 +3822,7 @@
             const passInput = document.getElementById("landing-password");
             if (passInput) passInput.value = "";
             switchLandingSection("login");
+            startBackgroundSyncPolling();
             showToast("Anda telah keluar dari akun E-Cuti BAUK.", "info");
         }
 
@@ -3762,7 +3862,6 @@
             const topTitle = document.getElementById("topbar-page-title");
             if (topTitle) topTitle.textContent = titleMap[tabId] || "E-Cuti BAUK";
 
-            // Highlight tombol navigasi desktop
             document.querySelectorAll(".nav-btn").forEach(btn => {
                 btn.classList.remove("text-white", "border-b-2", "border-[#6EE7B7]", "font-bold");
                 btn.classList.add("text-white/80", "font-semibold");
@@ -3787,7 +3886,6 @@
 
             renderMobileBottomNav();
 
-            // Render konten spesifik tab yang dibuka
             if (tabId === "profil-saya") {
                 renderPersonalProfile();
             } else if (tabId === "dashboard") {
@@ -3871,6 +3969,7 @@
         function refreshAllViews() {
             updatePendingBadges();
             updateInfoKepegawaianUI();
+            if (!currentSession) return;
             if (activeTabId === "profil-saya") renderPersonalProfile();
             else if (activeTabId === "dashboard") renderDashboard();
             else if (activeTabId === "pengajuan") {
@@ -4262,7 +4361,6 @@
             setTxt("kpi-warning", String(fullCount));
             setTxt("warning-count-badge", String(warningEmployees.length));
 
-            // Panel Peringatan Kuota
             const warnList = document.getElementById("quota-warning-list");
             if (warnList) {
                 if (warningEmployees.length === 0) {
@@ -4282,7 +4380,6 @@
                 }
             }
 
-            // Tabel Rekapitulasi per Bagian
             const divisions = ["DOSEN", "ASISTEN DOSEN", "STAF", "SECURITY", "OB & CS", "KANTIN & KOPI ALI", "PEMASAK"];
             const deptTbody = document.getElementById("dept-summary-tbody");
             const deptUsedArr = [];
@@ -4318,7 +4415,6 @@
                 }).join("");
             }
 
-            // Render Grafik Chart.js jika tersedia
             if (window.Chart) {
                 const barCanvas = document.getElementById("chartDeptBar");
                 if (barCanvas) {
@@ -4341,7 +4437,6 @@
                     });
                 }
 
-                // Klasifikasi Alasan Cuti
                 const reasonBuckets = { "Keluarga / Acara": 0, "Sakit / Kontrol RS": 0, "Safar / Tugas Luar": 0, "Lainnya": 0 };
                 appState.employees.forEach(emp => {
                     (emp.slots || []).forEach(s => {
@@ -4375,7 +4470,6 @@
                     });
                 }
 
-                // Distribusi Bulanan (Jan - Des 2026)
                 const monthlyCounts = new Array(12).fill(0);
                 const mKeys = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "sep", "okt", "nov", "des"];
                 appState.employees.forEach(emp => {
@@ -4686,7 +4780,6 @@
                 return;
             }
 
-            // VALIDASI ANTI-DUPLIKAT: Cek apakah pegawai yang sama sudah mengajukan pada tanggal/rentang hari yang sama
             const duplicateReq = appState.requests.find(r => {
                 if (r.status === "Ditolak") return false;
                 const sameEmp = String(r.niy).trim() === String(emp.niy).trim() || r.empName.toLowerCase() === emp.name.toLowerCase();
@@ -4738,7 +4831,6 @@
             renderMyRequestStatusList();
             pushToGoogleSheets("NEW_REQUEST", { request: newReq });
 
-            // Siapkan tautan WhatsApp ke Atasan Bagian
             const waBanner = document.getElementById("wa-notify-banner");
             const waDesc = document.getElementById("wa-notify-desc");
             const waLink = document.getElementById("wa-notify-link");
@@ -4754,7 +4846,6 @@
                 waBanner.classList.remove("hidden");
             }
 
-            // Tampilkan popup animasi centang di tengah layar
             showSubmissionFeedbackModal("SUCCESS", {
                 ticketId: ticketNo,
                 empName: emp.name,
@@ -5091,7 +5182,6 @@
                             needed--;
                         }
                     }
-                    // Jika slot penuh namun tetap di-ACC Admin, catat di slot terakhir atau perluas
                     while (needed > 0) {
                         emp.slots.push(slotLabel);
                         allocatedIndices.push(emp.slots.length - 1);
@@ -5129,7 +5219,6 @@
                             }
                         }
                     }
-                    // Padatkan & normalkan kembali ke kuota maksimal (10 / 12)
                     const remainingFilled = emp.slots.filter(s => s !== null && String(s).trim() !== "");
                     emp.slots = normalizeSlots(remainingFilled, maxQ);
                 }
@@ -5152,7 +5241,6 @@
             pushToGoogleSheets("DECISION_UPDATE", { request: req });
             closeDecisionModal();
 
-            // Tampilkan banner kirim kabar via WhatsApp ke HP Pegawai
             const waBanner = document.getElementById("approval-wa-employee-banner");
             const waTitle = document.getElementById("approval-wa-emp-title");
             const waDesc = document.getElementById("approval-wa-emp-desc");
@@ -5630,8 +5718,8 @@
             saveAppState();
             updateInfoKepegawaianUI();
             initLeaveForm();
-            pushToGoogleSheets("SETTINGS_UPDATED");
-            showToast("Pengaturan berhasil disimpan & disinkronkan!", "success");
+            pushToGoogleSheets("SYNC_ALL", { subAction: "SETTINGS_UPDATED" });
+            showToast("Pengaturan & Info Kepegawaian berhasil disimpan & dikirim ke Google Sheets!", "success");
         }
 
         function simulateJan1Reset2027() {
@@ -5661,7 +5749,7 @@
         }
 
         // =========================================================================
-        // 18. INISIALISASI SAAT HALAMAN DIMUAT
+        // 18. INISIALISASI SAAT HALAMAN DIMUAT & AUTO-SYNC SAAT HP DIBUKA KEMBALI
         // =========================================================================
         document.addEventListener("DOMContentLoaded", function () {
             try {
@@ -5673,9 +5761,10 @@
                     enterAuthenticatedApp();
                 } else {
                     switchLandingSection("login");
+                    startBackgroundSyncPolling();
                 }
 
-                // Tarik data terbaru dari Google Sheets di latar belakang sejak awal dibuka
+                // Tarik data & Info Kepegawaian terbaru dari Google Sheets sejak awal dibuka
                 if (appState.gsheetUrl) {
                     syncFromGoogleSheets(true);
                 }
@@ -5683,6 +5772,19 @@
                 console.error("Kesalahan saat inisialisasi aplikasi:", err);
             }
             if (window.lucide) lucide.createIcons();
+        });
+
+        // Sinkronisasi otomatis setiap kali aplikasi di HP dibuka kembali dari Home Screen / tab latar belakang
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible" && appState.gsheetUrl) {
+                syncFromGoogleSheets(true);
+            }
+        });
+
+        window.addEventListener("pageshow", function () {
+            if (appState.gsheetUrl) {
+                syncFromGoogleSheets(true);
+            }
         });
     </script>
 </body>
