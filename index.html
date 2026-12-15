@@ -847,10 +847,11 @@
                 </div>
 
                 <!-- Kanan: Notif, Kalender 2027, Pasang di HP & Tombol Keluar (Selalu Terlihat di Layar HP) -->
-                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                    <button type="button" id="btn-enable-notif" onclick="requestMobileNotificationPermission()" class="p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-[#FACC15]/35 transition-all flex items-center gap-1.5" title="Aktifkan Notifikasi Pop-up di Layar HP">
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0 relative">
+                    <button type="button" id="btn-enable-notif" onclick="toggleNotificationDrawer()" class="relative p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-[#FACC15]/35 transition-all flex items-center gap-1.5" title="Notifikasi Pengajuan Cuti Real-Time">
                         <i id="notif-bell-icon" data-lucide="bell-ring" class="w-4 h-4 text-[#FDE047]"></i>
-                        <span id="notif-bell-label" class="hidden md:inline">Aktifkan Notif</span>
+                        <span id="notif-bell-label" class="hidden md:inline">Notifikasi</span>
+                        <span id="notif-unread-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-xs">0</span>
                     </button>
                     <button type="button" onclick="openKalender2027Modal()" class="hidden sm:flex p-2 sm:px-3 py-2 rounded-xl text-xs font-bold text-[#FDE047] bg-white/10 hover:bg-white/20 border border-[#FDE047]/45 transition-all items-center gap-1.5" title="Buka Kalender 2027 & Hari Libur Nasional">
                         <i data-lucide="calendar-days" class="w-4 h-4 text-[#FDE047]"></i>
@@ -912,6 +913,59 @@
 
         <!-- Main Workspace (Dengan Clearance Bottom Tab Bar pada Mobile) -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 main-bottom-clearance space-y-5 sm:space-y-6">
+
+            <!-- PANEL NOTIFIKASI REAL-TIME & BANNER PENGAJUAN BARU DARI HP -->
+            <div id="live-notif-drawer" class="hidden bg-white rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-[#EAB308] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D5E3DC]">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-[#052419] text-[#FACC15] flex items-center justify-center">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-serif text-sm sm:text-base font-bold text-[#052419]">Pusat Notifikasi Real-Time (HP &harr; Laptop)</h3>
+                            <p id="live-sync-last-time" class="text-[11px] text-stone-500">Menunggu sinkronisasi...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="btn-grant-os-notif" onclick="requestMobileNotificationPermission()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-[#031710] bg-[#FACC15] hover:bg-[#FEF08A] transition-all">
+                            Izinkan Pop-up Browser
+                        </button>
+                        <button type="button" onclick="clearLiveNotifications()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-stone-600 bg-[#F5F8F6] hover:bg-stone-200 border border-[#D5E3DC]">
+                            Tandai Dibaca
+                        </button>
+                        <button type="button" onclick="toggleNotificationDrawer(false)" class="p-1.5 text-stone-400 hover:text-[#052419]">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="live-notif-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- BANNER PERINGATAN PENGAJUAN BARU MASUK DARI HP (MUNCUL OTOMATIS DI LAPTOP) -->
+            <div id="incoming-request-alert-banner" class="hidden rounded-3xl bg-gradient-to-r from-[#052419] via-[#093828] to-[#0F4F38] text-white p-4 sm:p-5 shadow-xl border-2 border-[#FACC15] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FACC15] text-[#031710] flex items-center justify-center shrink-0 animate-bounce">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#FACC15] text-[#031710]">Pengajuan Baru Masuk</span>
+                            <span id="incoming-banner-time" class="text-[11px] text-[#FEF08A] font-mono">Baru saja</span>
+                        </div>
+                        <p id="incoming-banner-title" class="font-serif text-sm sm:text-base font-extrabold text-white mt-1">Ada pengajuan cuti baru masuk!</p>
+                        <p id="incoming-banner-desc" class="text-xs text-[#FEF9C3]/90 mt-0.5">Klik tombol di samping untuk langsung meninjau dan memberikan ACC.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openIncomingRequestInAcc()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl text-xs font-extrabold text-[#031710] bg-gradient-to-r from-[#CA8A04] via-[#EAB308] to-[#FACC15] hover:brightness-105 shadow-md flex items-center justify-center gap-1.5">
+                        <i data-lucide="stamp" class="w-4 h-4"></i>
+                        <span>Buka ACC Cuti</span>
+                    </button>
+                    <button type="button" onclick="dismissIncomingBanner()" class="p-2.5 rounded-2xl text-white/75 hover:text-white bg-white/10 hover:bg-white/20" title="Tutup banner">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
 
             <!-- ==================== TAB PEGAWAI: PROFIL & SISA KUOTA PRIBADI (TERISOLASI) ==================== -->
             <section id="tab-profil-saya" class="tab-content hidden space-y-5">
@@ -2219,6 +2273,7 @@
         // =========================================================================
         const STORAGE_KEY = "ecuti_bauk_stai_ali_state_v2027_final";
         const SESSION_KEY = "ecuti_bauk_stai_ali_session_v2027_final";
+        const OUTBOX_KEY = "ecuti_bauk_pending_outbox_v1";
         const DEFAULT_GSHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby2JS8XKB_syLku4ptarvzIZwJXAWOR_uzklkngTAVXdlJ97kY054cITayoVHl2DG_OTg/exec";
         const DEFAULT_HERO_BG = "images.jpg";
         const DEFAULT_INFO_BADGE = "Update BAUK";
@@ -2646,6 +2701,44 @@
         let chartReasonDoughnutInstance = null;
         let chartMonthlyLineInstance = null;
         let syncPollingTimer = null;
+        let isSyncInProgress = false;
+        let liveNotifications = [];
+        let seenRequestSnapshot = null;
+
+        function loadPendingOutbox() {
+            try {
+                const raw = localStorage.getItem(OUTBOX_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePendingOutbox(list) {
+            try {
+                localStorage.setItem(OUTBOX_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+            } catch (e) {}
+        }
+
+        function enqueueOutboxRequest(reqObj) {
+            if (!reqObj || !reqObj.id) return;
+            const outbox = loadPendingOutbox().filter(item => item && item.id !== reqObj.id);
+            outbox.unshift(reqObj);
+            savePendingOutbox(outbox);
+        }
+
+        function compactEmployeesForCloud(empList) {
+            return (empList || []).map(emp => ({
+                no: emp.no,
+                niy: emp.niy,
+                name: emp.name,
+                div: emp.div,
+                unit: emp.unit,
+                jabatan: emp.jabatan,
+                slots: (emp.slots || []).filter(s => s !== null && String(s).trim() !== "")
+            }));
+        }
 
         function loadAppState() {
             try {
@@ -3122,19 +3215,81 @@
         function updateNotifBellUI() {
             const label = document.getElementById("notif-bell-label");
             const btn = document.getElementById("btn-enable-notif");
-            if (!label || !btn) return;
-            if (!("Notification" in window)) {
-                label.textContent = "Notif Web";
+            const badge = document.getElementById("notif-unread-badge");
+            const osBtn = document.getElementById("btn-grant-os-notif");
+            const unreadCount = liveNotifications.filter(n => !n.read).length;
+
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = String(unreadCount);
+                    badge.classList.remove("hidden");
+                } else {
+                    badge.classList.add("hidden");
+                }
+            }
+            if (label && btn) {
+                if ("Notification" in window && Notification.permission === "granted") {
+                    label.textContent = "Notif Aktif";
+                    btn.classList.add("border-[#FACC15]/70", "bg-[#EAB308]/20");
+                    if (osBtn) osBtn.classList.add("hidden");
+                } else {
+                    label.textContent = "Notifikasi";
+                    if (osBtn) osBtn.classList.remove("hidden");
+                }
+            }
+        }
+
+        function toggleNotificationDrawer(forceState) {
+            const drawer = document.getElementById("live-notif-drawer");
+            if (!drawer) return;
+            const willShow = typeof forceState === "boolean" ? forceState : drawer.classList.contains("hidden");
+            if (willShow) {
+                drawer.classList.remove("hidden");
+                renderLiveNotificationList();
+            } else {
+                drawer.classList.add("hidden");
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderLiveNotificationList() {
+            const box = document.getElementById("live-notif-list");
+            if (!box) return;
+            if (liveNotifications.length === 0) {
+                box.innerHTML = `<div class="p-4 text-center rounded-2xl bg-[#F5F8F6] border border-dashed border-[#B6CBC0] text-xs text-stone-500">Belum ada notifikasi baru masuk pada sesi ini.</div>`;
                 return;
             }
-            if (Notification.permission === "granted") {
-                label.textContent = "Notif Aktif";
-                btn.classList.add("border-[#FACC15]/70", "bg-[#EAB308]/20");
-            } else if (Notification.permission === "denied") {
-                label.textContent = "Notif Diblokir";
-            } else {
-                label.textContent = "Aktifkan Notif";
-            }
+            box.innerHTML = liveNotifications.map(n => `
+                <div onclick="openIncomingRequestInAcc()" class="cursor-pointer p-3 rounded-2xl border ${n.read ? "bg-[#F5F8F6] border-[#D5E3DC]" : "bg-[#FEFCE8] border-[#EAB308]"} flex items-start justify-between gap-2.5 hover:brightness-95 transition-all">
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-[#052419]">${escapeHtml(n.title)}</p>
+                        <p class="text-xs text-stone-700 mt-0.5">${escapeHtml(n.body)}</p>
+                    </div>
+                    <span class="shrink-0 text-[10px] font-mono font-bold text-[#0F4F38]">${escapeHtml(n.time)}</span>
+                </div>
+            `).join("");
+        }
+
+        function clearLiveNotifications() {
+            liveNotifications.forEach(n => { n.read = true; });
+            updateNotifBellUI();
+            renderLiveNotificationList();
+            dismissIncomingBanner();
+        }
+
+        function dismissIncomingBanner() {
+            const banner = document.getElementById("incoming-request-alert-banner");
+            if (banner) banner.classList.add("hidden");
+        }
+
+        function openIncomingRequestInAcc() {
+            dismissIncomingBanner();
+            toggleNotificationDrawer(false);
+            clearLiveNotifications();
+            approvalStatusFilter = "ALL";
+            const deptSel = document.getElementById("approval-dept-filter");
+            if (deptSel) deptSel.value = "ALL";
+            switchTab("approval");
         }
 
         async function requestMobileNotificationPermission() {
@@ -3176,6 +3331,29 @@
         }
 
         function triggerDeviceNotification(title, body) {
+            const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            liveNotifications.unshift({
+                id: Date.now() + Math.random(),
+                title: title,
+                body: body,
+                time: nowStr,
+                read: false
+            });
+            if (liveNotifications.length > 25) liveNotifications.length = 25;
+            updateNotifBellUI();
+            renderLiveNotificationList();
+
+            const banner = document.getElementById("incoming-request-alert-banner");
+            const bTitle = document.getElementById("incoming-banner-title");
+            const bDesc = document.getElementById("incoming-banner-desc");
+            const bTime = document.getElementById("incoming-banner-time");
+            if (banner) {
+                if (bTitle) bTitle.textContent = title;
+                if (bDesc) bDesc.textContent = body;
+                if (bTime) bTime.textContent = `Pukul ${nowStr}`;
+                banner.classList.remove("hidden");
+            }
+
             playNotificationChime();
             showToast(`${title}: ${body}`, "info");
             if ("Notification" in window && Notification.permission === "granted") {
@@ -3185,6 +3363,33 @@
                         icon: window.ECUTI_APP_ICON_DATA_URL || undefined
                     });
                 } catch (e) {}
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 8. SINKRONISASI REAL-TIME GOOGLE SHEETS (ANTAR HP PEGAWAI, KABAG & ADMIN)
+        // =========================================================================
+        function updateCloudSyncUI(statusMode, labelText) {
+            const pill = document.getElementById("gsheet-sync-status-pill");
+            const txt = document.getElementById("gsheet-sync-status-text");
+            const settingBadge = document.getElementById("setting-gsheet-badge");
+            const lastSyncEl = document.getElementById("live-sync-last-time");
+            const hasUrl = Boolean(appState.gsheetUrl && appState.gsheetUrl.trim());
+
+            if (pill) {
+                if (hasUrl) pill.classList.remove("hidden");
+                else pill.classList.add("hidden");
+            }
+            if (txt && labelText) {
+                txt.textContent = labelText;
+            }
+            if (settingBadge) {
+                settingBadge.textContent = hasUrl ? (labelText || "Cloud Sync Aktif") : "Mode Lokal Browser";
+            }
+            if (lastSyncEl && statusMode === "ok") {
+                const tStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                lastSyncEl.textContent = `Tersinkron otomatis dengan Google Sheets pada pukul ${tStr}`;
             }
         }
 
@@ -3248,7 +3453,8 @@
             const url = (appState.gsheetUrl || "").trim();
             if (!url) return false;
             try {
-                updateCloudSyncUI("syncing", "Menyinkronkan...");
+                updateCloudSyncUI("syncing", "Mengirim ke Cloud...");
+                const isHeavyOverwrite = actionName === "FORCE_OVERWRITE_ALL" || actionName === "JAN1_RESET_2027" || actionName === "RESET_INITIAL_2026";
                 const payload = {
                     action: actionName,
                     timestamp: new Date().toISOString(),
@@ -3257,23 +3463,178 @@
                     infoBadge: appState.infoKepegawaian?.badge || DEFAULT_INFO_BADGE,
                     infoContent: appState.infoKepegawaian?.content || DEFAULT_INFO_CONTENT,
                     approvers: appState.approvers,
-                    employees: appState.employees,
+                    employees: compactEmployeesForCloud(appState.employees),
                     requests: appState.requests,
-                    archives: appState.archives,
                     ...extraPayload
                 };
+                if (isHeavyOverwrite) {
+                    payload.archives = { "2026": compactEmployeesForCloud(appState.archives?.["2026"] || appState.employees) };
+                }
+
                 await fetch(url, {
                     method: "POST",
                     mode: "no-cors",
+                    keepalive: true,
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(payload)
                 });
                 updateCloudSyncUI("ok", "Cloud Sync Aktif");
+
+                // Verifikasi & tarik ulang dari server 2.5 detik kemudian untuk memastikan data mendarat
+                setTimeout(() => {
+                    syncFromGoogleSheets(true);
+                }, 2500);
                 return true;
             } catch (err) {
                 console.warn("Gagal push ke Google Sheets:", err);
                 updateCloudSyncUI("warn", "Offline / Retry");
                 return false;
+            }
+        }
+
+        async function syncFromGoogleSheets(silent = true) {
+            const url = (appState.gsheetUrl || "").trim();
+            if (!url || isSyncInProgress) return false;
+            isSyncInProgress = true;
+            try {
+                if (!silent) updateCloudSyncUI("syncing", "Mengambil Data...");
+                const sep = url.includes("?") ? "&" : "?";
+                const resp = await fetch(`${url}${sep}action=GET_STATE&t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                const rawJson = await resp.json();
+                const data = (rawJson && typeof rawJson === "object") ? (rawJson.state || rawJson.data || rawJson) : null;
+                if (!data || typeof data !== "object") throw new Error("Respons JSON tidak valid");
+
+                if (!seenRequestSnapshot) {
+                    seenRequestSnapshot = {};
+                    (appState.requests || []).forEach(r => { seenRequestSnapshot[r.id] = r.status; });
+                }
+                const prevReqMap = { ...seenRequestSnapshot };
+
+                if (Array.isArray(data.employees) && data.employees.length > 0) {
+                    appState.employees = sanitizeEmployeeList(data.employees, appState.employees);
+                    if (!data.archives || !Array.isArray(data.archives["2026"]) || data.archives["2026"].length === 0) {
+                        appState.archives = appState.archives || {};
+                        appState.archives["2026"] = JSON.parse(JSON.stringify(appState.employees));
+                    }
+                }
+
+                const incomingReqsRaw = Array.isArray(data.requests)
+                    ? data.requests
+                    : (Array.isArray(data.pengajuan) ? data.pengajuan : null);
+
+                let hasUnsyncedLocalReqs = false;
+                if (incomingReqsRaw) {
+                    const cloudReqs = sanitizeRequestList(incomingReqsRaw);
+                    const cloudMap = new Map(cloudReqs.map(r => [String(r.id).trim(), r]));
+                    const localReqs = sanitizeRequestList(appState.requests || []);
+                    const outbox = loadPendingOutbox();
+                    const remainingOutbox = [];
+                    const mergedReqs = [];
+
+                    // Bersihkan antrean outbox yang sudah terbukti masuk ke Google Sheets
+                    outbox.forEach(item => {
+                        const key = String(item.id || "").trim();
+                        if (key && !cloudMap.has(key)) {
+                            remainingOutbox.push(item);
+                            hasUnsyncedLocalReqs = true;
+                        }
+                    });
+                    savePendingOutbox(remainingOutbox);
+
+                    // Pertahankan pengajuan lokal yang belum masuk ke respons cloud (anti-hilang saat polling)
+                    localReqs.forEach(localR => {
+                        const key = String(localR.id).trim();
+                        if (!cloudMap.has(key)) {
+                            mergedReqs.push(localR);
+                            hasUnsyncedLocalReqs = true;
+                        }
+                    });
+
+                    cloudReqs.forEach(cloudR => {
+                        mergedReqs.push(cloudR);
+                    });
+
+                    appState.requests = mergedReqs;
+                }
+
+                if (data.approvers) {
+                    appState.approvers = sanitizeApproversList(data.approvers, appState.approvers);
+                }
+
+                const parsedInfo = parseIncomingInfoKepegawaian(data);
+                if (parsedInfo) {
+                    appState.infoKepegawaian = parsedInfo;
+                }
+
+                if (data.activeYear) {
+                    appState.activeYear = parseInt(data.activeYear, 10) || appState.activeYear;
+                }
+                if (data.archives && typeof data.archives === "object") {
+                    appState.archives = data.archives;
+                    if (Array.isArray(appState.archives["2026"])) {
+                        appState.archives["2026"] = sanitizeEmployeeList(appState.archives["2026"], appState.employees);
+                    }
+                }
+
+                // Deteksi perubahan status atau pengajuan baru dari perangkat lain (HP -> Laptop)
+                if (currentSession) {
+                    if (currentSession.role === "EMPLOYEE") {
+                        (appState.requests || []).forEach(r => {
+                            if (String(r.niy).trim() === String(currentSession.niy).trim()) {
+                                const oldSt = prevReqMap[r.id];
+                                if (oldSt && oldSt !== r.status && (r.status === "Disetujui (ACC)" || r.status === "Ditolak")) {
+                                    triggerDeviceNotification(
+                                        `Update Cuti (${r.status})`,
+                                        `Pengajuan ${r.id} (${formatIndoDateRange(r.startDate, r.endDate)}) telah ${r.status}.`
+                                    );
+                                }
+                            }
+                        });
+                    }
+                    const isApprover = currentSession.role === "ADMIN" || getEffectiveKabagUnits(currentSession).length > 0;
+                    if (isApprover) {
+                        (appState.requests || []).forEach(r => {
+                            if (!prevReqMap[r.id] && r.status === "Menunggu ACC") {
+                                if (canSessionApproveRequest(r, currentSession)) {
+                                    triggerDeviceNotification(
+                                        `Pengajuan Baru: ${r.empName}`,
+                                        `${r.empName} (${r.empDiv}) mengajukan cuti ${r.days} hari (${formatIndoDateRange(r.startDate, r.endDate)}).`
+                                    );
+                                }
+                            }
+                        });
+                    }
+                }
+
+                // Perbarui snapshot pengajuan yang sudah diketahui agar tidak berbunyi berulang
+                seenRequestSnapshot = {};
+                (appState.requests || []).forEach(r => { seenRequestSnapshot[r.id] = r.status; });
+
+                saveAppState();
+                populateEmployeeDatalist();
+                updateInfoKepegawaianUI();
+                refreshAllViews();
+                updateCloudSyncUI("ok", "Cloud Sync Aktif");
+
+                if (hasUnsyncedLocalReqs) {
+                    const outbox = loadPendingOutbox();
+                    const latestUnsynced = outbox[0] || appState.requests[0];
+                    pushToGoogleSheets("NEW_REQUEST", {
+                        subAction: "RETRY_UNSYNCED_OUTBOX",
+                        request: latestUnsynced
+                    });
+                }
+                return true;
+            } catch (err) {
+                console.warn("Sinkronisasi GET Google Sheets gagal:", err);
+                updateCloudSyncUI("warn", "Mode Lokal / Retry");
+                return false;
+            } finally {
+                isSyncInProgress = false;
             }
         }
 
@@ -3439,16 +3800,33 @@
 
         function copyRecommendedAppsScript() {
             const scriptCode = [
-                "// Google Apps Script Backend untuk E-Cuti BAUK STAI Ali 2026",
+                "// Google Apps Script Backend untuk E-Cuti BAUK STAI Ali 2026 (Anti-50.000 Karakter & Anti-Timpa)",
+                "function readStateJson_(sheet) {",
+                "  if (!sheet || sheet.getLastRow() < 1) return null;",
+                "  var lastRow = sheet.getLastRow();",
+                "  var vals = sheet.getRange(1, 1, lastRow, 1).getValues();",
+                "  var combined = vals.map(function(r) { return String(r[0] || \"\"); }).join(\"\");",
+                "  return combined ? JSON.parse(combined) : null;",
+                "}",
+                "",
+                "function writeStateJson_(sheet, obj) {",
+                "  var str = JSON.stringify(obj);",
+                "  var chunkSize = 40000;",
+                "  var chunks = [];",
+                "  for (var i = 0; i < str.length; i += chunkSize) {",
+                "    chunks.push([str.substring(i, i + chunkSize)]);",
+                "  }",
+                "  sheet.clearContents();",
+                "  if (chunks.length > 0) {",
+                "    sheet.getRange(1, 1, chunks.length, 1).setValues(chunks);",
+                "  }",
+                "}",
+                "",
                 "function doGet(e) {",
                 "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
                 "  var stateSheet = ss.getSheetByName(\"System_State_JSON\");",
-                "  var jsonStr = \"\";",
-                "  if (stateSheet && stateSheet.getLastRow() >= 1) {",
-                "    jsonStr = stateSheet.getRange(1, 1).getValue();",
-                "  }",
-                "  var result = jsonStr ? JSON.parse(jsonStr) : { ok: true, employees: [], requests: [] };",
-                "  return ContentService.createTextOutput(JSON.stringify(result))",
+                "  var state = readStateJson_(stateSheet) || { ok: true, employees: [], requests: [] };",
+                "  return ContentService.createTextOutput(JSON.stringify(state))",
                 "    .setMimeType(ContentService.MimeType.JSON);",
                 "}",
                 "",
@@ -3459,8 +3837,7 @@
                 "    var payload = JSON.parse(e.postData.contents);",
                 "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
                 "    var stateSheet = ss.getSheetByName(\"System_State_JSON\") || ss.insertSheet(\"System_State_JSON\");",
-                "    var existingRaw = stateSheet.getRange(1, 1).getValue();",
-                "    var state = existingRaw ? JSON.parse(existingRaw) : {};",
+                "    var state = readStateJson_(stateSheet) || {};",
                 "",
                 "    if (payload.activeYear) state.activeYear = payload.activeYear;",
                 "    if (payload.infoKepegawaian) state.infoKepegawaian = payload.infoKepegawaian;",
@@ -3469,26 +3846,35 @@
                 "    if (Array.isArray(payload.employees) && payload.employees.length > 0) {",
                 "      state.employees = payload.employees;",
                 "    }",
-                "    if (Array.isArray(payload.requests)) {",
-                "      state.requests = payload.requests;",
-                "    } else if (payload.request && payload.request.id) {",
-                "      state.requests = Array.isArray(state.requests) ? state.requests : [];",
-                "      var idx = state.requests.findIndex(function(r) { return r.id === payload.request.id; });",
-                "      if (idx >= 0) state.requests[idx] = payload.request;",
-                "      else state.requests.unshift(payload.request);",
+                "",
+                "    state.requests = Array.isArray(state.requests) ? state.requests : [];",
+                "    if (payload.action === \"FORCE_OVERWRITE_ALL\" || payload.action === \"RESET_INITIAL_2026\") {",
+                "      state.requests = Array.isArray(payload.requests) ? payload.requests : [];",
+                "    } else {",
+                "      if (Array.isArray(payload.requests)) {",
+                "        payload.requests.forEach(function(incoming) {",
+                "          if (!incoming || !incoming.id) return;",
+                "          var idx = state.requests.findIndex(function(r) { return String(r.id) === String(incoming.id); });",
+                "          if (idx >= 0) state.requests[idx] = incoming;",
+                "          else state.requests.unshift(incoming);",
+                "        });",
+                "      }",
+                "      if (payload.request && payload.request.id) {",
+                "        var singleIdx = state.requests.findIndex(function(r) { return String(r.id) === String(payload.request.id); });",
+                "        if (singleIdx >= 0) state.requests[singleIdx] = payload.request;",
+                "        else state.requests.unshift(payload.request);",
+                "      }",
                 "    }",
                 "",
-                "    stateSheet.getRange(1, 1).setValue(JSON.stringify(state));",
+                "    writeStateJson_(stateSheet, state);",
                 "",
-                "    if (Array.isArray(state.requests)) {",
-                "      var reqSheet = ss.getSheetByName(\"Pengajuan_Cuti\") || ss.insertSheet(\"Pengajuan_Cuti\");",
-                "      reqSheet.clearContents();",
-                "      var rows = [[\"ID Tiket\", \"NIY\", \"Nama Pegawai\", \"Bagian\", \"Unit ACC\", \"Pejabat ACC\", \"Jenis Cuti\", \"Mulai\", \"Selesai\", \"Hari\", \"Alasan\", \"Delegasi\", \"No HP\", \"Status\", \"Catatan\"]];",
-                "      state.requests.forEach(function(r) {",
-                "        rows.push([r.id, r.niy, r.empName, r.empDiv, r.approverUnit, r.approverName, r.leaveType, r.startDate, r.endDate, r.days, r.reason, r.delegate, r.phone, r.status, r.decisionNote || \"\"]);",
-                "      });",
-                "      reqSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);",
-                "    }",
+                "    var reqSheet = ss.getSheetByName(\"Pengajuan_Cuti\") || ss.insertSheet(\"Pengajuan_Cuti\");",
+                "    reqSheet.clearContents();",
+                "    var rows = [[\"ID Tiket\", \"NIY\", \"Nama Pegawai\", \"Bagian\", \"Unit ACC\", \"Pejabat ACC\", \"Jenis Cuti\", \"Mulai\", \"Selesai\", \"Hari\", \"Alasan\", \"Delegasi\", \"No HP\", \"Status\", \"Catatan\"]];",
+                "    state.requests.forEach(function(r) {",
+                "      rows.push([r.id, r.niy, r.empName, r.empDiv, r.approverUnit, r.approverName, r.leaveType, r.startDate, r.endDate, r.days, r.reason, r.delegate, r.phone, r.status, r.decisionNote || \"\"]);",
+                "    });",
+                "    reqSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);",
                 "",
                 "    return ContentService.createTextOutput(JSON.stringify({ ok: true }))",
                 "      .setMimeType(ContentService.MimeType.JSON);",
@@ -3526,10 +3912,10 @@
             stopBackgroundSyncPolling();
             if (!appState.gsheetUrl) return;
             syncPollingTimer = setInterval(() => {
-                if (document.visibilityState === "visible" && appState.gsheetUrl) {
+                if (appState.gsheetUrl) {
                     syncFromGoogleSheets(true);
                 }
-            }, 15000);
+            }, 5000);
         }
 
         function stopBackgroundSyncPolling() {
@@ -4896,11 +5282,12 @@
             (appState.requests || []).forEach(r => {
                 const idStr = String(r.id || "");
                 if (idStr.startsWith(yearPrefix)) {
-                    const num = parseInt(idStr.slice(yearPrefix.length), 10);
+                    const num = parseInt(idStr.slice(yearPrefix.length).split("-")[0], 10);
                     if (!isNaN(num) && num > maxSeq) maxSeq = num;
                 }
             });
-            const ticketNo = `${yearPrefix}${String(Math.max(maxSeq, (appState.requests || []).length) + 1).padStart(3, "0")}`;
+            const uniqueSuffix = String(Math.floor(100 + Math.random() * 900));
+            const ticketNo = `${yearPrefix}${String(Math.max(maxSeq, (appState.requests || []).length) + 1).padStart(3, "0")}-${uniqueSuffix}`;
 
             const newReq = {
                 id: ticketNo,
@@ -4926,6 +5313,10 @@
             };
 
             appState.requests.unshift(newReq);
+            if (!seenRequestSnapshot) seenRequestSnapshot = {};
+            seenRequestSnapshot[newReq.id] = newReq.status;
+            enqueueOutboxRequest(newReq);
+
             approvalStatusFilter = "ALL";
             const appDeptFilterEl = document.getElementById("approval-dept-filter");
             if (appDeptFilterEl) appDeptFilterEl.value = "ALL";
